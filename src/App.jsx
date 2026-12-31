@@ -1,3 +1,4 @@
+import HomeLoader from "./HomeLoader";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ReactLenis } from "lenis/react";
 import { preload } from "react-dom";
@@ -991,6 +992,7 @@ export default function App() {
           options={{ lerp: 0.085, wheelMultiplier: 0.72, anchors: false, allowNestedScroll: true }}
         />
       )}
+      {route === "#home" && !reduce && <HomeLoader />}
       <Header light={!content} open={open} />
       <main key={route}>
         {content || <Home open={open} />}

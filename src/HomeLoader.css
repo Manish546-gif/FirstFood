@@ -1,0 +1,27 @@
+.homeIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: #083c2b;
+  touch-action: none;
+  transition: opacity 320ms ease;
+}
+.introLogo {
+  display: grid;
+  width: clamp(144px, 18vw, 218px);
+}
+.introLogo img {
+  grid-area: 1 / 1;
+  width: 100%;
+}
+.introLogo img:first-child { opacity: .18; }
+.introLogo img:last-child {
+  transition: clip-path 420ms cubic-bezier(.22,.65,.32,1);
+}
+.homeIntro[data-leaving="true"] { opacity: 0; }
+html:has(.homeIntro) { overflow: hidden; }
+#root:has(.homeIntro[data-leaving="false"]) .heroText > * {
+  animation-play-state: paused;
+}
