@@ -932,6 +932,7 @@ export default function App() {
   const [route, go] = useState(location.hash || "#home"),
     [mode, open] = useState(null),
     [bag, update] = useState([]);
+  const scrollRef = useRef(null);
   const reduce = useSyncExternalStore(subscribeMotion, () => motionQuery.matches);
   useEffect(() => {
     const events = ["pointerover", "focusin", "pointerdown"];
@@ -939,16 +940,26 @@ export default function App() {
     return () => events.forEach(name => document.removeEventListener(name, prepareLink));
   }, []);
   useEffect(() => {
+    const restoration = history.scrollRestoration;
+    history.scrollRestoration = "manual";
     function change() {
       open(null);
       go(location.hash || "#home");
     }
     window.addEventListener("hashchange", change);
-    return () => window.removeEventListener("hashchange", change);
+    return () => {
+      history.scrollRestoration = restoration;
+      window.removeEventListener("hashchange", change);
+    };
   }, []);
   useLayoutEffect(() => {
+    // Cancel momentum before moving to the new page or its named section.
+    const lenis = scrollRef.current?.lenis;
+    lenis?.reset();
     const target = document.getElementById(route.slice(1));
-    window.scrollTo(0, target?.offsetTop || 0);
+    const top = target ? target.getBoundingClientRect().top + window.scrollY : 0;
+    window.scrollTo({ top, left: 0, behavior: "instant" });
+    lenis?.resize();
   }, [route]);
   const product = catalog.find((p) => p.href === route);
   function add(p, size) {
@@ -975,6 +986,7 @@ export default function App() {
     <>
       {!reduce && (
         <ReactLenis
+          ref={scrollRef}
           root
           options={{ lerp: 0.085, wheelMultiplier: 0.72, anchors: false, allowNestedScroll: true }}
         />
