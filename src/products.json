@@ -1,0 +1,190 @@
+[
+  {
+    "name": "Penne",
+    "brand": "La Molina",
+    "id": "lmp-penne",
+    "sizes": [
+      "500 g",
+      "1 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Durum wheat pasta",
+    "position": 1,
+    "featured": true,
+    "active": true,
+    "description": "Penne from durum wheat semolina. Ridged tubes that hold chunky sauces, bakes and pasta salads.",
+    "image": "lmp-penne",
+    "alternate": "lm-05-500g-in-hand"
+  },
+  {
+    "name": "Fusilli",
+    "brand": "La Molina",
+    "id": "lmp-fusilli",
+    "sizes": [
+      "500 g",
+      "1 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Durum wheat pasta",
+    "position": 2,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "lmp-fusilli",
+    "alternate": "lm-08-family-flatlay"
+  },
+  {
+    "name": "Macaroni",
+    "brand": "La Molina",
+    "id": "lmp-macaroni",
+    "sizes": [
+      "500 g",
+      "1 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Durum wheat pasta",
+    "position": 3,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "lmp-macaroni",
+    "alternate": "lm-08-family-flatlay"
+  },
+  {
+    "name": "Spaghetti",
+    "brand": "La Molina",
+    "id": "lmp-spaghetti",
+    "sizes": [
+      "500 g",
+      "1 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Durum wheat pasta",
+    "position": 4,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "lmp-spaghetti",
+    "alternate": "lm-08-family-flatlay"
+  },
+  {
+    "name": "Oregano",
+    "brand": "La Molina",
+    "id": "p-oregano",
+    "sizes": [
+      "40 g pouch"
+    ],
+    "category": "Seasonings",
+    "kind": "Seasoning",
+    "position": 5,
+    "featured": false,
+    "active": true,
+    "description": "",
+    "image": "p-oregano",
+    "alternate": "lm-07-seasonings-in-use"
+  },
+  {
+    "name": "Chilli flakes",
+    "brand": "La Molina",
+    "id": "p-chilli",
+    "sizes": [
+      "40 g pouch"
+    ],
+    "category": "Seasonings",
+    "kind": "Seasoning",
+    "position": 6,
+    "featured": false,
+    "active": true,
+    "description": "",
+    "image": "p-chilli",
+    "alternate": "lm-07-seasonings-in-use"
+  },
+  {
+    "name": "Peri peri",
+    "brand": "La Molina",
+    "id": "p-peri",
+    "sizes": [
+      "40 g pouch"
+    ],
+    "category": "Seasonings",
+    "kind": "Seasoning",
+    "position": 7,
+    "featured": false,
+    "active": true,
+    "description": "",
+    "image": "p-peri",
+    "alternate": "lm-07-seasonings-in-use"
+  },
+  {
+    "name": "Macaroni",
+    "brand": "Miss Crunch",
+    "id": "mc-macaroni",
+    "sizes": [
+      "500 g",
+      "1 kg",
+      "5 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Pasta",
+    "position": 8,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "mc-macaroni",
+    "alternate": "mc-03-sizes"
+  },
+  {
+    "name": "Penne",
+    "brand": "Miss Crunch",
+    "id": "mc-penne",
+    "sizes": [
+      "500 g",
+      "1 kg",
+      "5 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Pasta",
+    "position": 9,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "mc-penne",
+    "alternate": "mc-03-sizes"
+  },
+  {
+    "name": "Fusilli",
+    "brand": "Miss Crunch",
+    "id": "mc-fusilli",
+    "sizes": [
+      "500 g",
+      "1 kg",
+      "5 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Pasta",
+    "position": 10,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "mc-fusilli",
+    "alternate": "mc-03-sizes"
+  },
+  {
+    "name": "Spaghetti",
+    "brand": "Miss Crunch",
+    "id": "mc-spaghetti",
+    "sizes": [
+      "500 g",
+      "1 kg",
+      "5 kg"
+    ],
+    "category": "Pasta",
+    "kind": "Pasta",
+    "position": 11,
+    "featured": true,
+    "active": true,
+    "description": "",
+    "image": "mc-spaghetti",
+    "alternate": "mc-03-sizes"
+  }
+]

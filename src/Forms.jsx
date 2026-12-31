@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { capture, endpoints } from "./leads";
+import { capture } from "./leads";
 export default function Form({ type, product = "", size = "" }) {
   const [status, set] = useState("");
   const trade = type === "trade",
@@ -18,8 +18,8 @@ export default function Form({ type, product = "", size = "" }) {
         }),
       );
       form.reset();
-    } catch {
-      set("Unable to save. Please retry.");
+    } catch (error) {
+      set(error.message || "Unable to save. Please retry.");
     }
   }
   function field(name, placeholder, kind = "text", required = true) {
@@ -91,9 +91,7 @@ export default function Form({ type, product = "", size = "" }) {
         {trade ? "Send" : type === "contact" ? "Send message" : "Send enquiry"}
       </button>
       <small className="col-span-full" role="status">
-        {status ||
-          (!endpoints.leads &&
-            "Demo only · Use sample details. Saved locally.")}
+        {status}
       </small>
     </form>
   );

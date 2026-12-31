@@ -1,5 +1,13 @@
 import HomeLoader from "./HomeLoader";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { ReactLenis } from "lenis/react";
 import { preload } from "react-dom";
 import {
@@ -25,10 +33,18 @@ import white from "./assets/First Foods Full Logo - white.svg";
 import lm from "./assets/La Molina logo.svg";
 import mc from "./assets/mc-logo-crop.svg";
 import copy from "./copy.json";
-import { catalog, photo, thumbnail, routeImage } from "./catalog";
+import {
+  settings,
+  refreshStore,
+  catalog,
+  photo,
+  thumbnail,
+  routeImage,
+} from "./catalog";
 import Form from "./Forms";
-import { endpoints } from "./leads";
+import { request, endpoints } from "./leads";
 import "./App.css";
+const Admin = lazy(() => import("./Admin"));
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 function subscribeMotion(listener) {
   motionQuery.addEventListener("change", listener);
@@ -86,7 +102,11 @@ function Header({ light, open }) {
         </button>
         <a href="#wholesale">
           <span className="hidden sm:inline">
-            {promo ? home[117] + " · " : home[4].split("Wholesale")[0]}
+            {promo
+              ? home[117] + " · "
+              : settings.announcement
+                ? settings.announcement + " · "
+                : home[4].split("Wholesale")[0]}
           </span>
           Wholesale enquiry →
         </a>
@@ -191,6 +211,11 @@ function Footer() {
         </div>
       </div>
       <small>{home[144]}</small>
+      {settings.admin && (
+        <a className="ownerLink" href="#admin">
+          Manage store ↗
+        </a>
+      )}
     </footer>
   );
 }
@@ -201,28 +226,29 @@ function Cards({ items, open, children }) {
         <article key={p.id}>
           <a href={p.href}>
             <div className="productVisual overflow-hidden relative">
-              <Pic id={p.id} alt={p.name} />
+              <Pic id={p.image} alt={p.name} />
               <img
                 className="alternate"
                 loading="lazy"
                 alt=""
                 fetchPriority="low"
-                src={thumbnail(
-                  p.mc
-                    ? "mc-03-sizes"
-                    : p.id.startsWith("p-")
-                      ? "lm-07-seasonings-in-use"
-                      : p.id === "lmp-penne"
-                        ? "lm-05-500g-in-hand"
-                        : "lm-08-family-flatlay",
-                )}
+                src={thumbnail(p.alternate || p.image)}
               />
-              {(p === catalog[0] || p === catalog[7]) && (
-                <span className="badge">{p.mc ? "5 kg" : "New"}</span>
+              {(p.available === false ||
+                p.id === "lmp-penne" ||
+                p.id === "mc-macaroni") && (
+                <span className="badge">
+                  {p.available === false
+                    ? "Out of stock"
+                    : p.mc
+                      ? "5 kg"
+                      : "New"}
+                </span>
               )}
             </div>
             <b>{p.brand}</b>
             <h3>{p.name}</h3>
+            {p.price != null && <p>₹{p.price} per pack</p>}
             <p className="hidden sm:block">{p.kind}</p>
             <p>{p.sizes.join(" · ")}</p>
           </a>
@@ -267,7 +293,13 @@ function Home({ open }) {
   const [brand, set] = useState(false),
     [slide, show] = useState(0);
   const slides = [
-    ["cs-09-hero-packs", home[16], home[17], home[18], "#la-molina"],
+    [
+      settings.hero || "cs-09-hero-packs",
+      home[16],
+      settings.headline || home[17],
+      settings.tagline || home[18],
+      "#la-molina",
+    ],
     ["lm-03-hotel-kitchen", "For Business", home[73], home[72], "#business"],
     [
       "lm-07-seasonings-in-use",
@@ -290,25 +322,30 @@ function Home({ open }) {
   return (
     <>
       <section className="hero" data-slide={slide}>
-        {slides.map(([img], i) => (ready.includes(i) || pending === i) && (
-          <img
-            key={img}
-            className="photo"
-            src={photo(img)}
-            loading="eager"
-            onError={() => { if (pending === i) setPending(null); }}
-            onLoad={() => {
-              if (pending === i) {
-                setReady(list => [...list, i]);
-                show(i);
-                setPending(null);
-              }
-            }}
-            fetchPriority="high"
-            alt=""
-            aria-hidden={slide !== i}
-          />
-        ))}
+        {slides.map(
+          ([img], i) =>
+            (ready.includes(i) || pending === i) && (
+              <img
+                key={img}
+                className="photo"
+                src={photo(img)}
+                loading="eager"
+                onError={() => {
+                  if (pending === i) setPending(null);
+                }}
+                onLoad={() => {
+                  if (pending === i) {
+                    setReady((list) => [...list, i]);
+                    show(i);
+                    setPending(null);
+                  }
+                }}
+                fetchPriority="high"
+                alt=""
+                aria-hidden={slide !== i}
+              />
+            ),
+        )}
         <div key={id + "-text"} className="heroText">
           <b>{k}</b>
           <h1>{t}</h1>
@@ -323,28 +360,38 @@ function Home({ open }) {
               key={img}
               aria-label={"Slide " + (i + 1)}
               aria-pressed={i === slide}
-              onPointerEnter={() => preload(photo(img), {as:"image"})}
+              onPointerEnter={() => preload(photo(img), { as: "image" })}
               onClick={() => selectSlide(i)}
             />
           ))}
         </div>
       </section>
       <div className="strip">
-        {[0, 1, 2, 3, 4, 7].map((i, j) => (
-          <a
-            key={i}
-            href={
-              i === 4
-                ? "#seasonings"
-                : i === 7
+        {[
+          ...catalog.filter((x) => !x.mc && x.category === "Pasta").slice(0, 4),
+          catalog.find((x) => !x.mc && x.category === "Seasonings"),
+          catalog.find((x) => x.mc),
+        ]
+          .filter(Boolean)
+          .map((p) => (
+            <a
+              key={p.id}
+              href={
+                p.mc
                   ? "#miss-crunch"
-                  : catalog[i].href
-            }
-          >
-            <Pic id={catalog[i].id} />
-            {home[[26, 28, 30, 32, 35, 38][j]]}
-          </a>
-        ))}
+                  : p.category === "Seasonings"
+                    ? "#seasonings"
+                    : p.href
+              }
+            >
+              <Pic id={p.image} />
+              {p.mc
+                ? "Bulk packs"
+                : p.category === "Seasonings"
+                  ? "Seasonings"
+                  : p.name}
+            </a>
+          ))}
       </div>
       <section className="wrap range">
         <div className="flex justify-center gap-4 mb-7">
@@ -360,7 +407,7 @@ function Home({ open }) {
         </div>
         <Cards
           open={open}
-          items={catalog.slice(brand ? 7 : 0, brand ? 11 : 4)}
+          items={catalog.filter((p) => p.mc === brand && p.featured)}
         />
         <a
           className="block w-fit mx-auto mt-8 underline underline-offset-8"
@@ -422,7 +469,19 @@ function Home({ open }) {
             <a
               key={x}
               className="aspect-square overflow-hidden"
-              href={catalog[[1, 4, 0, 10][i]].href}
+              href={
+                [
+                  "#product/lmp-fusilli",
+                  "#seasonings",
+                  "#product/lmp-penne",
+                  "#miss-crunch",
+                ].map((h) =>
+                  h.startsWith("#product/") &&
+                  !catalog.some((p) => p.href === h)
+                    ? "#la-molina"
+                    : h,
+                )[i]
+              }
             >
               <Pic id={x} small />
             </a>
@@ -456,7 +515,8 @@ function Collection({ crunch, season, open }) {
   const items = catalog.filter(
     (p) =>
       p.mc === crunch &&
-      (filter === "All" || (filter === "Seasonings") === p.id.startsWith("p-")),
+      (filter === "All" ||
+        (filter === "Seasonings") === (p.category === "Seasonings")),
   );
   if (sort) items.sort((a, b) => a.name.localeCompare(b.name));
   return (
@@ -475,18 +535,24 @@ function Collection({ crunch, season, open }) {
         <a href="#home">{c[20]}</a>
         <div className="flex flex-wrap gap-6 mt-7 pb-5 mb-12 border-b border-black/20">
           {(crunch ? ["All", "Pasta"] : ["All", "Pasta", "Seasonings"]).map(
-            (v, i) => (
+            (v) => (
               <button
                 className={filter === v ? "underline underline-offset-8" : ""}
                 key={v}
                 onClick={() => set(v)}
               >
-                {c[[21, 23, 24][i]]}
+                {v} (
+                {
+                  catalog.filter(
+                    (p) => p.mc === crunch && (v === "All" || p.category === v),
+                  ).length
+                }
+                )
               </button>
             ),
           )}
           <span className="ml-auto hidden md:block">
-            Size: {crunch ? "500 g · 1 kg · 5 kg" : "500 g · 1 kg · 40 g"}
+            Size: {[...new Set(items.flatMap((p) => p.sizes))].join(" · ")}
           </span>
           <button onClick={() => order(!sort)}>
             Sort: {sort ? "A–Z" : "Featured"} ↓
@@ -561,12 +627,20 @@ function Collection({ crunch, season, open }) {
 }
 function Product({ p, open, add }) {
   const [size, set] = useState(p.sizes[0]),
-    [img, show] = useState(p.id);
-  const gallery = p.mc
-    ? [p.id, "mc-02-range", "mc-03-sizes", "mc-04-catering"]
-    : p.id.startsWith("p-")
-      ? [p.id, "lm-07-seasonings-in-use"]
-      : [p.id, "lm-02-home-kitchen", "lm-05-500g-in-hand", "cs-10-fork-trio"];
+    [img, show] = useState(p.image);
+  const gallery = [
+    ...new Set(
+      [
+        p.image,
+        p.alternate,
+        ...(p.mc
+          ? ["mc-02-range", "mc-03-sizes", "mc-04-catering"]
+          : p.category === "Seasonings"
+            ? ["lm-07-seasonings-in-use"]
+            : ["lm-02-home-kitchen", "lm-05-500g-in-hand", "cs-10-fork-trio"]),
+      ].filter(Boolean),
+    ),
+  ].slice(0, 4);
   return (
     <section className="wrap productPage">
       <div className="product">
@@ -589,9 +663,15 @@ function Product({ p, open, add }) {
           <b>{p.brand}</b>
           <h1>{p.name}</h1>
           <em>{p.kind}</em>
+          {p.price != null && <p>₹{p.price} per pack</p>}
+          {p.available === false && <p>Out of stock · Ask about restocking</p>}
           <hr />
           <b>Size</b>
-          <div className="sizeOptions flex gap-3" role="group" aria-label="Pack size">
+          <div
+            className="sizeOptions flex gap-3"
+            role="group"
+            aria-label="Pack size"
+          >
             {p.sizes.map((s) => (
               <button
                 key={s}
@@ -608,9 +688,10 @@ function Product({ p, open, add }) {
               <div key={n}>
                 <dt>{detail[n]}</dt>
                 <dd>
-                  {n === 30 && p.kind === "Durum wheat pasta"
-                    ? detail[n + 1]
-                    : "On enquiry"}
+                  {p[{ 28: "cook", 30: "pack", 32: "life" }[n]] ||
+                    (n === 30 && p.kind === "Durum wheat pasta"
+                      ? detail[n + 1]
+                      : "On enquiry")}
                 </dd>
               </div>
             ))}
@@ -635,11 +716,10 @@ function Product({ p, open, add }) {
               (name, i) => (
                 <details key={name} open={!i}>
                   <summary>{name}</summary>
-                  {!i
-                    ? p === catalog[0]
-                      ? detail[40]
-                      : p.brand + " " + p.name + " · " + p.kind + " · " + size
-                    : "Please enquire for confirmed specifications."}
+                  {p[name.toLowerCase()] ||
+                    (i
+                      ? "Please enquire for confirmed specifications."
+                      : p.brand + " " + p.name + " · " + p.kind + " · " + size)}
                 </details>
               ),
             )}
@@ -649,14 +729,10 @@ function Product({ p, open, add }) {
       <Title>{detail[51]}</Title>
       <Cards
         open={open}
-        items={
-          p === catalog[0]
-            ? [1, 3, 5, 4].map((i) => catalog[i])
-            : catalog
-                .filter((x) => x !== p)
-                .sort((a, b) => Number(b.mc === p.mc) - Number(a.mc === p.mc))
-                .slice(0, 4)
-        }
+        items={catalog
+          .filter((x) => x !== p)
+          .sort((a, b) => Number(b.mc === p.mc) - Number(a.mc === p.mc))
+          .slice(0, 4)}
       />
     </section>
   );
@@ -765,7 +841,8 @@ function About() {
   );
 }
 function Stores() {
-  const [pin, set] = useState("");
+  const [pin, set] = useState(""),
+    [shops, found] = useState([]);
   return (
     <>
       <section className="wrap text-center channels">
@@ -790,9 +867,22 @@ function Stores() {
         <Title>{buy[37]}</Title>
         <form
           className="trade mx-auto"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            set(e.target.pin.value);
+            const code = e.target.pin.value;
+            set("Searching…");
+            found([]);
+            try {
+              const results = await request("stockists?pin=" + code);
+              found(results);
+              set(
+                results.length
+                  ? "Stockists in " + code
+                  : "No listed stockists in " + code,
+              );
+            } catch {
+              set("Search unavailable");
+            }
           }}
         >
           <input
@@ -806,12 +896,17 @@ function Stores() {
         </form>
         {pin && (
           <p role="status">
-            Store directory pending for {pin}.{" "}
+            {pin}.{" "}
             <a href="#contact" className="underline">
               Ask about availability
             </a>
           </p>
         )}
+        {shops.map((shop) => (
+          <p key={shop.id}>
+            <strong>{shop.name}</strong> · {shop.address} · {shop.phone}
+          </p>
+        ))}
         <div className="stockMap" aria-label="Stockist map placeholder">
           {[
             [17, 35],
@@ -887,7 +982,7 @@ function Panel({ open, mode, close, bag, update }) {
                 )
                 .map((p) => (
                   <a href={p.href} key={p.id}>
-                    <img width="60" src={photo(p.id)} alt="" />
+                    <img width="60" src={photo(p.image)} alt="" />
                     {p.brand} · {p.name}
                   </a>
                 ))}
@@ -934,11 +1029,15 @@ export default function App() {
     [mode, open] = useState(null),
     [bag, update] = useState([]);
   const scrollRef = useRef(null);
-  const reduce = useSyncExternalStore(subscribeMotion, () => motionQuery.matches);
+  const reduce = useSyncExternalStore(
+    subscribeMotion,
+    () => motionQuery.matches,
+  );
   useEffect(() => {
     const events = ["pointerover", "focusin", "pointerdown"];
-    events.forEach(name => document.addEventListener(name, prepareLink));
-    return () => events.forEach(name => document.removeEventListener(name, prepareLink));
+    events.forEach((name) => document.addEventListener(name, prepareLink));
+    return () =>
+      events.forEach((name) => document.removeEventListener(name, prepareLink));
   }, []);
   useEffect(() => {
     const restoration = history.scrollRestoration;
@@ -958,10 +1057,18 @@ export default function App() {
     const lenis = scrollRef.current?.lenis;
     lenis?.reset();
     const target = document.getElementById(route.slice(1));
-    const top = target ? target.getBoundingClientRect().top + window.scrollY : 0;
+    const top = target
+      ? target.getBoundingClientRect().top + window.scrollY
+      : 0;
     window.scrollTo({ top, left: 0, behavior: "instant" });
     lenis?.resize();
   }, [route]);
+  if (route === "#admin")
+    return (
+      <Suspense fallback={<p className="p-8">Opening workspace…</p>}>
+        <Admin refreshStore={refreshStore} />
+      </Suspense>
+    );
   const product = catalog.find((p) => p.href === route);
   function add(p, size) {
     update([...new Set([...bag, p.brand + " " + p.name + " · " + size])]);
@@ -981,7 +1088,13 @@ export default function App() {
   const content = product ? (
     <Product p={product} open={open} add={add} />
   ) : (
-    pages[route]
+    pages[route] ||
+    (route.startsWith("#product/") && (
+      <section className="wrap">
+        <h2>Product unavailable</h2>
+        <a href="#home">Return to the range</a>
+      </section>
+    ))
   );
   return (
     <>
@@ -989,14 +1102,17 @@ export default function App() {
         <ReactLenis
           ref={scrollRef}
           root
-          options={{ lerp: 0.085, wheelMultiplier: 0.72, anchors: false, allowNestedScroll: true }}
+          options={{
+            lerp: 0.085,
+            wheelMultiplier: 0.72,
+            anchors: false,
+            allowNestedScroll: true,
+          }}
         />
       )}
       {route === "#home" && !reduce && <HomeLoader />}
       <Header light={!content} open={open} />
-      <main key={route}>
-        {content || <Home open={open} />}
-      </main>
+      <main key={route}>{content || <Home open={open} />}</main>
       <Footer />
       {mode && (
         <Panel

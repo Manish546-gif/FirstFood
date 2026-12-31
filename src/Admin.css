@@ -1,0 +1,351 @@
+.office {
+  --green: #103e30;
+  --line: #e1e5df;
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: #f6f7f3;
+  color: #1a3028;
+  font:
+    15px/1.45 Jost,
+    sans-serif;
+}
+.office aside {
+  background: var(--green);
+  padding: 35px 20px;
+  display: flex;
+  gap: 54px;
+  flex-direction: column;
+  color: white;
+}
+.office aside img {
+  width: 108px;
+  margin-left: 14px;
+}
+.office aside button,
+.office aside a,
+.office .filters label,
+.office .primary,
+.office .secondary,
+.office td button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.office aside button,
+.office aside > a:last-child {
+  padding: 13px 16px;
+  width: 100%;
+  border-radius: 8px;
+  color: #d8e2dc;
+  margin-bottom: 4px;
+}
+.office aside > a:last-child {
+  margin-top: auto;
+}
+.office aside button:hover,
+.office aside a:hover {
+  color: white;
+  background: #ffffff15;
+}
+.office aside .selected,
+.office aside .selected:hover {
+  background: #e6efe1;
+  color: var(--green);
+}
+.office main {
+  padding: 44px 4vw;
+  min-width: 0;
+}
+.office h1,
+.office h2,
+.office h3,
+.office label {
+  font-family: Jost, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 500;
+}
+.office h1 {
+  font-size: clamp(30px, 3.2vw, 46px);
+  margin-top: 6px;
+  letter-spacing: -0.035em;
+}
+.office h2 {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.office b {
+  font-size: 11px;
+  color: #61746b;
+}
+.office .bar,
+.office .filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 24px;
+  flex-wrap: wrap;
+}
+.office .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin: 34px 0 44px;
+}
+.office .stats button,
+.office .sheet,
+.office .empty {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+}
+.office .stats button {
+  padding: 22px;
+  text-align: left;
+  color: #61746b;
+}
+.office .stats button:hover {
+  border-color: #6b9681;
+}
+.office .stats button:first-child {
+  background: #dfead8;
+  color: #234937;
+}
+.office .stats strong {
+  display: block;
+  font-size: 32px;
+  font-weight: 500;
+  margin-top: 12px;
+  color: var(--green);
+}
+.office .sheet {
+  overflow: auto;
+  margin-bottom: 38px;
+}
+.office .empty {
+  padding: 46px 16px;
+  text-align: center;
+  color: #61746b;
+  margin-bottom: 38px;
+}
+.office .sheet .empty {
+  border: none;
+  margin: 0;
+}
+.office table {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+.office td,
+.office th {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.office th {
+  font-size: 12px;
+  font-weight: 500;
+  color: #65766f;
+  background: #fafbf9;
+}
+.office td button {
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+}
+.office td small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+}
+.office tbody tr {
+  cursor: pointer;
+}
+.office tbody tr:hover {
+  background: #f4f8f2;
+}
+.office td img {
+  width: 44px;
+  height: 54px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.office .tag {
+  display: inline-block;
+  padding: 5px 11px;
+  font-size: 12px;
+  background: #e8f1e5;
+  color: #28573d;
+  border-radius: 50px;
+}
+.office .warn {
+  background: #f9e9d7;
+  color: #853910;
+}
+.office .primary,
+.office .secondary {
+  justify-content: center;
+  border: 1px solid var(--green);
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 14px;
+}
+.office .primary {
+  background: var(--green);
+  color: white;
+}
+.office .primary:disabled {
+  opacity: 0.55;
+}
+.office .filters {
+  justify-content: start;
+}
+.office .filters > button {
+  margin-left: auto;
+}
+.office input,
+.office select,
+.office textarea,
+.office .filters label {
+  border-radius: 7px;
+  background: white;
+  border: 1px solid #ccd5cd;
+  color: #172e24;
+  font-family: inherit;
+}
+.office .filters label {
+  padding-left: 14px;
+  min-width: 200px;
+}
+.office .filters input {
+  border: 0;
+  margin: 0;
+}
+.office .filters select {
+  width: auto;
+  margin: 0;
+}
+.office .editor {
+  width: min(660px, 96vw);
+  max-height: 92dvh;
+  color: #173329;
+  border-radius: 16px;
+  overscroll-behavior: contain;
+}
+.office .editor form {
+  padding: clamp(18px, 3vw, 34px);
+}
+.office .editgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.office .wide {
+  grid-column: 1/-1;
+}
+.office label {
+  font-size: 14px;
+  display: block;
+}
+.office label::first-letter {
+  text-transform: uppercase;
+}
+.office input[type="checkbox"] {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--green);
+}
+.office .upload {
+  border: 1px dashed #becfc1;
+  padding: 14px;
+  border-radius: 8px;
+}
+.office .upload img {
+  height: 94px;
+  margin-top: 12px;
+}
+.office .upload input {
+  height: auto;
+  font-size: 12px;
+  padding: 8px;
+}
+.office .record,
+.office [role="status"] {
+  background: #f0f4ed;
+  border-radius: 10px;
+  padding: 16px;
+}
+.office .record,
+.office .entry {
+  overflow-wrap: anywhere;
+}
+.office .entry {
+  display: block;
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+  width: 100%;
+  text-align: left;
+}
+.office .entry p {
+  margin: 4px 0;
+}
+.office [role="alert"] {
+  color: #963016;
+}
+@media (max-width: 950px) {
+  .office {
+    display: block;
+  }
+  .office main {
+    padding: 24px 16px;
+  }
+  .office aside {
+    padding: 14px;
+    gap: 12px;
+    position: relative;
+  }
+  .office aside img {
+    width: 75px;
+    margin-left: 0;
+  }
+  .office aside div {
+    display: flex;
+    overflow: auto;
+  }
+  .office aside button {
+    white-space: nowrap;
+    margin: 0;
+    padding: 10px 12px;
+  }
+  .office aside > a:last-child {
+    position: absolute;
+    right: 8px;
+    top: 9px;
+    width: auto;
+  }
+  .office .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .office .stats button {
+    padding: 13px;
+  }
+  .office .stats strong {
+    font-size: 24px;
+  }
+  .office .filters > button {
+    margin: 0;
+  }
+}
+@media (max-width: 540px) {
+  .office .editgrid {
+    grid-template-columns: 1fr;
+  }
+  .office .filters label {
+    width: 100%;
+  }
+}

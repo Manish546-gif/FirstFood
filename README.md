@@ -1,11 +1,21 @@
-# First Foods frontend
+# First Foods
 
-Use Node 24. Run npm ci, then npm run dev. Run npm run lint and npm run build for a production build in dist. For the self-contained meeting file run npm run build -- --mode offline --outDir offline and open offline/index.html in Chrome. Use the normal build for deployment so photos can load independently.
+React storefront and owner workspace for La Molina and Miss Crunch. Use Node.js 24 with npm.
 
-The supplied agent.md and Figma website frames informed spacing and typography. src/photos contains optimized WebP exports from Figma page 234:146 (W1–W8). src/copy.json holds Figma copy grouped by template. src/catalog.js maps the eleven products. Only home has a dedicated mobile source design. Other responsive layouts are adaptations.
+## Local development
 
-Demo path: Home → Explore the range → Penne → 1 kg → Add to enquiry bag → Send enquiry. Try search, Miss Crunch, For Business and Contact. Use dummy data only.
+Run `npm ci`, then `npm run dev`. Open the displayed localhost URL, or append `/#admin` for the dashboard. Local development automatically grants owner access only on the loopback interface. Keep this server local. Do not expose it through a proxy. Local data and uploaded files stay under .local and are separate from production.
 
-src/leads.js leaves integration settings empty. Enquiries are JSON in browser localStorage under firstFoods.leads. Storage is per browser and origin. Clear that key after the demo. No external delivery. The bag lasts for the current session in memory. Before going live implement authenticated staff access, server validation, retention and privacy controls, real stockist data, contact details and approved product specifications. Configure the leads POST URL and WhatsApp link. Stockist lookup currently offers a contact fallback only. No admin, payment or live CRM service is included.
+## Operations
 
-Source archive omits node_modules, build output and the original large Figma document. Keep the original ZIP as the design archive.
+- Products supports both brands, pack sizes, price in whole INR per pack, images up to 3 MB each, optional product details, manual stock, homepage features, sorting, archiving and restoring. The original 11 products use src/products.json defaults until edited.
+- Lead inbox captures contact, wholesale, trade list, product and bag enquiries. Filter by stage or due date, record notes and follow-ups, export the filtered rows and create orders. Customers are grouped by email where present or phone otherwise. Follow-ups are visible in the dashboard, with no scheduled outbound messages.
+- Orders are manually entered single-product records. Update payment and fulfilment after external confirmation. Payment statuses do not charge or refund customers. Order changes do not adjust manual stock.
+- Stockists controls PIN code search. Storefront manages the first banner, announcement and WhatsApp contact number. Reopen the storefront to see changes made in another tab.
+- Data entered in the legacy local demo stays in that browser. No automatic import is performed.
+
+## Build and test
+
+Run `npm test`, `npm run lint` and `npm run build`. The client is in dist/client and the backend Worker is dist/server/index.js. Use npm run preview locally. Deploy the client assets and Worker together. Provision D1 as DB, R2 as BUCKET and set the ADMIN_EMAIL secret to the owner's verified sign-in email. Run drizzle migrations in order. Use npm run db:generate after editing server/schema.js. The production identity gateway must strip untrusted identity headers and supply verified oai-authenticated-user-id and oai-authenticated-user-email. Never expose the Worker directly with client-supplied identity headers. The hosting manifest is private and excluded from GitHub.
+
+The API provides GET /api/catalog, GET /api/stockists?pin=302001 and POST /api/leads. Owner endpoints are GET /api/admin, POST /api/admin/images and POST or PUT under /api/admin/products, leads (PUT only), stockists, orders and settings. Mutations require the same origin and X-First-Foods header set to 1. Include the current rev when updating records. Never commit customer records, local databases, uploads or credentials.

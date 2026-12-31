@@ -1,25 +1,19 @@
-// Configure only when the corresponding server service exists.
-export const endpoints = { leads: "", stockists: "", whatsapp: "" };
-export async function capture(data) {
-  const lead = {
-    ...data,
-    createdAt: new Date().toISOString(),
-    source: location.hash || "#home",
-    status: "new",
-  };
-  if (!endpoints.leads) {
-    const key = "firstFoods.leads";
-    localStorage.setItem(
-      key,
-      JSON.stringify([lead, ...JSON.parse(localStorage.getItem(key) || "[]")]),
-    );
-    return "Demo enquiry saved on this device.";
-  }
-  const response = await fetch(endpoints.leads, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(lead),
+export const endpoints = { leads: "/api/leads", whatsapp: "" };
+export async function request(path, method = "GET", data) {
+  const upload = data instanceof File;
+  const r = await fetch("/api/" + path, {
+    method,
+    headers: {
+      "X-First-Foods": "1",
+      ...(upload ? {} : { "Content-Type": "application/json" }),
+    },
+    body: upload ? data : JSON.stringify(data),
   });
-  if (!response.ok) throw Error();
+  const result = await r.json();
+  if (!r.ok) throw Error(result.error || "Request failed");
+  return result;
+}
+export async function capture(data) {
+  await request("leads", "POST", { ...data, source: location.hash || "#home" });
   return "Thank you. Your enquiry has been received.";
 }

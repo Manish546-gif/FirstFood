@@ -1127,3 +1127,4 @@ article p,
     display: block;
   }
 }
+footer.wrap a.ownerLink{display:inline-block;margin-left:16px;text-decoration:underline}
