@@ -1031,20 +1031,6 @@
     transform: scale(0.97);
   }
 }
-@media (hover: hover) and (min-width: 1051px) {
-  .shop header .switch {
-    opacity: 0;
-    transform: translateX(-8px);
-    transition:
-      opacity 0.25s,
-      transform 0.3s;
-  }
-  .shop header:is(:has(> a:first-child:hover), :focus-within) .switch,
-  .shop header .switch:hover {
-    opacity: 1;
-    transform: none;
-  }
-}
 @media (max-width: 1150px) and (min-width: 1051px) {
   .shop nav {
     gap: 20px;
