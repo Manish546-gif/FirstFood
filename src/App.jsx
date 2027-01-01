@@ -40,25 +40,28 @@ const group = (a, n) =>
   );
 const home = copy[0],
   crunch = copy[11];
+function BrandSymbol({ mc }) {
+  return mc ? (
+    <svg aria-hidden="true" viewBox="0 0 64 50">
+      <path d="M1 36C10 27 12 16 9 1Q21 0 32 17Q46 8 63 14Q53 30 55 49Q40 49 30 31Q17 42 1 36Z" />
+    </svg>
+  ) : (
+    <svg aria-hidden="true" viewBox="0 0 32 32">
+      {[0, 90, 180, 270].map((angle) => (
+        <path
+          key={angle}
+          transform={"rotate(" + angle + " 16 16)"}
+          d="M1 1C12 1 15 4 15 15C4 15 1 12 1 1Z"
+        />
+      ))}
+    </svg>
+  );
+}
 function ScrollMarker({ mc }) {
   return (
     <div className="scrollRail" aria-hidden="true">
       <div className="scrollGrip">
-        {mc ? (
-          <svg viewBox="0 0 64 50">
-            <path d="M1 36C10 27 12 16 9 1Q21 0 32 17Q46 8 63 14Q53 30 55 49Q40 49 30 31Q17 42 1 36Z" />
-          </svg>
-        ) : (
-          <svg viewBox="0 0 32 32">
-            {[0, 90, 180, 270].map((angle) => (
-              <path
-                key={angle}
-                transform={"rotate(" + angle + " 16 16)"}
-                d="M1 1C12 1 15 4 15 15C4 15 1 12 1 1Z"
-              />
-            ))}
-          </svg>
-        )}
+        <BrandSymbol mc={mc} />
       </div>
     </div>
   );
@@ -1021,7 +1024,8 @@ function Navigation({ route }) {
           <Mark />
         </a>
         <a className="switch" href={mc ? "#home" : "#miss-crunch"}>
-          {mc ? "La Molina" : "Miss Crunch"} ↗
+          {mc ? "La Molina" : "Miss Crunch"}
+          <BrandSymbol mc={!mc} />
         </a>
         <nav className={open ? "open" : ""}>
           {links}

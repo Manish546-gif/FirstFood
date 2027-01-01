@@ -65,8 +65,19 @@ summary {
     aspect-ratio: 2.07;
   }
   .switch {
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
     border-bottom: 1px solid #bf923b;
+  }
+  .switch svg {
+    width: 20px;
+    fill: #bc1821;
+  }
+  &.mc .switch svg {
+    width: 16px;
+    fill: #c69432;
   }
   nav {
     flex: 1;
