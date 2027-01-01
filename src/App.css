@@ -68,8 +68,6 @@ summary {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 16px;
-    border-bottom: 1px solid #bf923b;
   }
   .switch svg {
     width: 20px;
@@ -578,9 +576,6 @@ summary {
     }
     .mark {
       width: clamp(74px, 24vw, 112px);
-    }
-    .switch {
-      font-size: 12px;
     }
     .enq {
       font-size: 13px;

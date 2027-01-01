@@ -1023,15 +1023,12 @@ function Navigation({ route }) {
         <a href={url("home")}>
           <Mark />
         </a>
-        <a className="switch" href={mc ? "#home" : "#miss-crunch"}>
-          {mc ? "La Molina" : "Miss Crunch"}
-          <BrandSymbol mc={!mc} />
-        </a>
         <nav className={open ? "open" : ""}>
-          {links}
-          <a className="mobileSwitch" href={mc ? "#home" : "#miss-crunch"}>
-            {mc ? "La Molina" : "Miss Crunch"} ↗
+          <a className="switch" href={mc ? "#home" : "#miss-crunch"}>
+            {mc ? "La Molina" : "Miss Crunch"}
+            <BrandSymbol mc={!mc} />
           </a>
+          {links}
           <a href={url("stores")}>Where to buy</a>
         </nav>
         <a className="where" href={url("stores")}>
