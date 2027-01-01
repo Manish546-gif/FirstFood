@@ -125,3 +125,9 @@
     }
   }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .scrollGrip:active svg {
+    transform: scale(.86);
+    transition: transform 90ms ease-out;
+  }
+}
