@@ -14,7 +14,7 @@ import {
   Users,
   Download,
 } from "lucide-react";
-import logo from "./assets/First Foods Full Logo - white.svg";
+import logo from "./assets/La Molina logo.svg";
 import { photo } from "./catalog";
 import { request } from "./leads";
 import "./Admin.css";
@@ -615,7 +615,7 @@ export default function Admin({ refreshStore }) {
     <div className="office">
       <aside>
         <a href="#home">
-          <img src={logo} alt="First Foods" />
+          <img src={logo} alt="La Molina" />
         </a>
         <div>
           {Object.entries(sections).map(([key, [label, Icon]]) => (
@@ -636,7 +636,7 @@ export default function Admin({ refreshStore }) {
       <main>
         <div className="bar">
           <div>
-            <b>First Foods / Administration</b>
+            <b>La Molina / Administration</b>
             <h1>{sections[section][0]}</h1>
           </div>
           <button aria-label="Refresh" onClick={load}>

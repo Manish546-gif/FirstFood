@@ -5,7 +5,9 @@ const photos = import.meta.glob("./photos/*.webp", {
   import: "default",
 });
 export const photo = (id) =>
-  id?.startsWith("/api/images/") ? id : photos["./photos/" + id + ".webp"];
+  id?.startsWith("/api/images/")
+    ? id
+    : art[id] || photos["./photos/" + id + ".webp"];
 export const settings = {};
 export const catalog = [];
 export async function refreshStore() {
@@ -35,16 +37,12 @@ const previews = import.meta.glob("./thumbs/*.webp", {
 });
 export const thumbnail = (id) =>
   previews["./thumbs/" + id + ".webp"] || photo(id);
-const routeImages = {
-  "#home": "cs-09-hero-packs",
-  "#la-molina": "cs-10-fork-trio",
-  "#seasonings": "cs-10-fork-trio",
-  "#miss-crunch": "mc-04-catering",
-  "#business": "lm-03-hotel-kitchen",
-  "#about": "lm-08-family-flatlay",
-};
-export function routeImage(hash) {
-  return photo(
-    routeImages[hash || "#home"] || catalog.find((p) => p.href === hash)?.image,
+export const ids =
+  "x lmp-fusilli lmp-penne lmp-spaghetti lmp-macaroni x p-oregano p-chilli p-peri".split(
+    " ",
   );
-}
+ids.splice(5, 1, "macro");
+ids[38] = "mc-fusilli";
+ids.push("mc-penne", "mc-macaroni", "mc-spaghetti");
+export const pic = (n) => "/editorial/" + n + ".webp";
+const art = Object.fromEntries(ids.flatMap((id, i) => [[id, pic(i)]]));

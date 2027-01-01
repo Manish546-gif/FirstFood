@@ -121,7 +121,6 @@
     "id": "mc-macaroni",
     "sizes": [
       "500 g",
-      "1 kg",
       "5 kg"
     ],
     "category": "Pasta",
@@ -139,7 +138,6 @@
     "id": "mc-penne",
     "sizes": [
       "500 g",
-      "1 kg",
       "5 kg"
     ],
     "category": "Pasta",
@@ -157,7 +155,6 @@
     "id": "mc-fusilli",
     "sizes": [
       "500 g",
-      "1 kg",
       "5 kg"
     ],
     "category": "Pasta",
@@ -175,7 +172,6 @@
     "id": "mc-spaghetti",
     "sizes": [
       "500 g",
-      "1 kg",
       "5 kg"
     ],
     "category": "Pasta",

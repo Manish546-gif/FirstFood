@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from "react";
-import logo from "./assets/First Foods Full Logo - white.svg?inline";
+import logo from "./assets/La Molina logo.svg?inline";
 import "./HomeLoader.css";
 
 const key = "firstFoods.intro.v1";
@@ -23,8 +23,8 @@ export default function HomeLoader() {
     const untilDecoded = image => image?.decode?.();
     const assets = [
       untilDecoded(mark),
-      document.fonts.load("500 52px Jost"),
-      document.fonts.load("italic 30px Instrument"),
+      document.fonts.load('300 52px "Host Grotesk Variable"'),
+      document.fonts.load('italic 30px "EB Garamond Variable"'),
       untilDecoded(hero),
     ];
 
@@ -62,7 +62,7 @@ export default function HomeLoader() {
   if (!visible) return null;
   return (
     <div className="homeIntro" data-leaving={leaving} data-lenis-prevent>
-      <div className="introLogo" role="progressbar" aria-label="Loading First Foods"
+      <div className="introLogo" role="progressbar" aria-label="Loading La Molina"
         aria-valuenow={Math.round(progress * 100)}>
         <img src={logo} alt="" />
         <img src={logo} alt="" style={{clipPath: 'inset(' + (100 - progress * 100) + '% 0 0)'}} />

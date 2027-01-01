@@ -3,12 +3,15 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.jsx";
 
-import { preload } from "react-dom";
-import { routeImage, refreshStore } from "./catalog";
+import { refreshStore } from "./catalog";
 
-const leadImage = routeImage(location.hash);
-if (leadImage) preload(leadImage, { as: "image", fetchPriority: "high" });
-
+if (["", "#home", "#la-molina"].includes(location.hash)) {
+  const hero = new Image();
+  hero.fetchPriority = "high";
+  hero.src = matchMedia("(max-width:760px)").matches
+    ? "/editorial/13.webp"
+    : "/editorial/0.webp";
+}
 refreshStore()
   .catch(() => {
     console.warn("Using packaged catalog");

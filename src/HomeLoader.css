@@ -4,7 +4,7 @@
   z-index: 100;
   display: grid;
   place-items: center;
-  background: #083c2b;
+  background: #04361a;
   touch-action: none;
   transition: opacity 320ms ease;
 }
