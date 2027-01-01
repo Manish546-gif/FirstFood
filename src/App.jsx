@@ -7,13 +7,14 @@ import {
   useContext,
 } from "react";
 import Lenis from "lenis";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { catalog, settings, photo, ids, pic, refreshStore } from "./catalog";
 import { capture, request, endpoints } from "./leads";
 import logo from "./assets/La Molina logo.svg";
 import HomeLoader from "./HomeLoader";
 import copy from "./editorial.json";
 import "./App.css";
+import "./Editorial.css";
 const Admin = lazy(() => import("./Admin"));
 const Store = createContext(null);
 const useShop = () => useContext(Store);
@@ -38,6 +39,14 @@ const group = (a, n) =>
   );
 const home = copy[0],
   crunch = copy[11];
+function ResponsiveText({ desktop, mobile }) {
+  return (
+    <>
+      <span className="wideText">{desktop}</span>
+      <span className="narrowText">{mobile}</span>
+    </>
+  );
+}
 function Mark() {
   const { mc, brand } = useShop();
   return mc ? (
@@ -93,30 +102,47 @@ function Hero({ frame = 0, to, label }) {
       <div className="heroText">
         <h1>{title}</h1>
         <p>{desc}</p>
-        <Link pill to={to}>
-          {label}
+        <Link pill={frame !== 5 && frame !== 7} to={to}>
+          {frame === 5 || frame === 7
+            ? copy[frame][1][2].replace("↓", "")
+            : label}
         </Link>
         {!frame && <Link to={url("for-business")}>For business</Link>}
       </div>
     </section>
   );
 }
-function Buy({ p, detail = false }) {
+function Buy({ p, detail = false, fixed = false }) {
   const { add } = useShop(),
     [size, set] = useState(p.sizes[0]),
     [added, show] = useState(false);
   return (
     <div className="buy">
       {detail && <b>{p.sizes.length > 1 ? "Choose a size" : "Pack size"}</b>}
-      <div className="choices">
-        {p.sizes.map((s) => (
-          <button key={s} aria-pressed={s === size} onClick={() => set(s)}>
-            {s.replace(" pouch", "")}
-          </button>
-        ))}
-      </div>
+      {!fixed && (
+        <div className="choices">
+          {p.sizes.map((s) => (
+            <button key={s} aria-pressed={s === size} onClick={() => set(s)}>
+              {s.replace(" pouch", "")}
+              {detail && (
+                <small>
+                  {s === "500 g"
+                    ? "For a family meal"
+                    : s === "1 kg"
+                      ? "For a few dinners"
+                      : s === "5 kg"
+                        ? "For busy kitchens"
+                        : ""}
+                </small>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <button
         className="pill"
+        data-added={added}
+        aria-live="polite"
         disabled={p.available === false}
         onClick={() => {
           add(p, size);
@@ -153,7 +179,7 @@ function Card({ p }) {
     ? crunch[3][3 + (n - 38) * 2]
     : home[n < 6 ? 2 : 4][n < 6 ? 5 + (n - 1) * 6 : 4 + (n - 6) * 4];
   return (
-    <article>
+    <article className={p.category === "Seasonings" ? "pouch" : "pack"}>
       <a href={path(p)}>
         <div className="shot">
           <img loading="lazy" src={photo(p.image)} alt={p.name} />
@@ -170,22 +196,65 @@ function Card({ p }) {
           )}
         </div>
         <h3>{p.name}</h3>
-        <p>{p.image === p.id && desc ? desc : p.description}</p>
+        <p>
+          {p.image === p.id && desc ? (
+            n >= 1 && n <= 4 ? (
+              <ResponsiveText
+                desktop={desc}
+                mobile={
+                  (n === 3 ? "Everybody knows it" : desc.split(". ")[0]) +
+                  "\n" +
+                  desc.split(". ")[1]
+                }
+              />
+            ) : (
+              desc
+            )
+          ) : (
+            p.description
+          )}
+        </p>
+        {!p.mc && (
+          <span className="price">
+            {p.category === "Seasonings" &&
+              p.sizes[0].replace(" pouch", "") + "   "}{" "}
+            {p.price ? "₹" + p.price : "[₹ price]"}
+          </span>
+        )}
       </a>
-      <Buy p={p} />
+      <Buy p={p} fixed={p.category === "Seasonings" && p.sizes.length === 1} />
     </article>
   );
 }
 function Shelf({ list, title, more, link, id }) {
   if (!list.length) return null;
   return (
-    <section className="pad" id={id}>
+    <section
+      className={
+        "pad shelf " +
+        (list.every((p) => p.category === "Seasonings") ? "spices" : "")
+      }
+      id={id}
+    >
       <div className="heading">
         <h2>
-          {title} <sup>({list.length})</sup>
+          {title === home[2][0] || title === home[4][0] ? (
+            <ResponsiveText
+              desktop={title}
+              mobile={
+                title === home[2][0]
+                  ? "Pick a shape.\nDinner follows."
+                  : "The last pinch\nmakes the plate."
+              }
+            />
+          ) : (
+            title
+          )}{" "}
+          <sup>({list.length})</sup>
         </h2>
         {more && <Link to={link}>{more}</Link>}
       </div>
+      {id === "shapes" && <p>{crunch[3][1]}</p>}
       <div
         className={"gridShop " + (list[0].mc ? "range" : "")}
         style={{ "--cols": Math.min(list.length, list[0].mc ? 3 : 4) }}
@@ -194,17 +263,48 @@ function Shelf({ list, title, more, link, id }) {
           <Card key={p.id} p={p} />
         ))}
       </div>
+      {list.every((p) => !p.mc && p.category === "Pasta") && (
+        <div className="delivery">
+          <span>No payment on this website</span>
+          <span>We reply within [time]</span>
+          <a href="#how-to-order">Prices are MRP, with all taxes</a>
+        </div>
+      )}
     </section>
   );
 }
 function Facts({ data, image, dark = false }) {
   let panel = (
     <div className="panel">
-      <h2>{data[0]}</h2>
+      <h2>
+        {image === 5 && data === home[3] ? (
+          <ResponsiveText
+            desktop={data[0]}
+            mobile={"We put a window\nin it, so you can\njudge for yourself."}
+          />
+        ) : (
+          data[0]
+        )}
+      </h2>
       {group(data.slice(1), 2).map(([k, v]) => (
         <div className="fact" key={k}>
           <b>{k}</b>
-          <span>{v}</span>
+          <span>
+            {data === home[3] ? (
+              <ResponsiveText
+                desktop={v}
+                mobile={
+                  k === "A clear window"
+                    ? "See it before you buy"
+                    : k === "Timed on the front"
+                      ? "8 to 11 minutes"
+                      : v
+                }
+              />
+            ) : (
+              v
+            )}
+          </span>
         </div>
       ))}
     </div>
@@ -310,15 +410,31 @@ function Trade() {
   const { mc } = useShop();
   return (
     <section id="trade" className="split tan">
-      <img src={pic(mc ? 28 : 9)} alt="" loading="lazy" />
+      <img
+        srcSet={mc ? undefined : pic(14) + " 390w, " + pic(9) + " 1440w"}
+        sizes="(max-width:760px) 390px, 100vw"
+        src={pic(mc ? 28 : 9)}
+        alt=""
+        loading="lazy"
+      />
       <div className="panel">
-        <h2>{mc ? crunch[6][0] : home[5][0]}</h2>
+        <h2>
+          {mc ? (
+            crunch[6][0]
+          ) : (
+            <ResponsiveText
+              desktop={home[5][0]}
+              mobile={"Cooking for\nhundreds? Let’s talk."}
+            />
+          )}
+        </h2>
         <p>
           {mc
             ? "Tell us the shape and amount. We will send you a price."
             : home[5][1]}
         </p>
         <Form />
+        {!endpoints.whatsapp && !mc && <small>{home[5][5]}</small>}
       </div>
     </section>
   );
@@ -328,59 +444,84 @@ function Local() {
     [status, say] = useState(""),
     { url } = useShop();
   return (
-    <section className="split tan" id="stores">
+    <section id="stores">
       <div className="panel">
         <h2>{home[7][0]}</h2>
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            set([]);
-            say("Searching…");
-            try {
-              const r = await request("stockists?pin=" + e.target.pin.value);
-              set(r);
-              say(r.length ? "" : "No shops listed for this PIN.");
-            } catch {
-              say("Search unavailable.");
-            }
-          }}
-        >
-          <input
-            name="pin"
-            placeholder="Enter PIN code"
-            inputMode="numeric"
-            required
-            pattern="[0-9]{6}"
-          />
-          <button className="pill">
-            Find shops <ArrowRight />
+        <div className="rows">
+          <details>
+            <summary>
+              [Shop name]<span>[Area]</span>
+            </summary>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                set([]);
+                say("Searching…");
+                try {
+                  const r = await request(
+                    "stockists?pin=" + e.target.pin.value,
+                  );
+                  set(r);
+                  say(r.length ? "" : "No shops listed for this PIN.");
+                } catch {
+                  say("Search unavailable.");
+                }
+              }}
+            >
+              <input
+                name="pin"
+                placeholder="Enter PIN code"
+                inputMode="numeric"
+                required
+                pattern="[0-9]{6}"
+              />
+              <button className="pill">
+                Find shops <ArrowRight />
+              </button>
+            </form>
+            <p role="status">{status}</p>
+            {shops.map((s) => (
+              <p key={s.id}>
+                {s.name} · {s.address} · {s.phone}
+              </p>
+            ))}
+          </details>
+          <button
+            type="button"
+            className="shopSearch"
+            onClick={(e) => {
+              const details = e.currentTarget.previousElementSibling;
+              details.open = true;
+              details.querySelector("input").focus();
+            }}
+          >
+            [Shop name]<span>[Area]</span>
           </button>
-        </form>
-        <p role="status">{status}</p>
-        {shops.map((s) => (
-          <p key={s.id}>
-            {s.name} · {s.address} · {s.phone}
-          </p>
-        ))}
-        <Link to={url("distributor")}>Own a shop? Stock our packs</Link>
+          <Link to={url("distributor")}>
+            Own a shop? Stock{" "}
+            {url("home") === "#home" ? "La Molina" : "Miss Crunch"}
+          </Link>
+        </div>
       </div>
       <div className="panel" id="questions">
         <h2>{home[8][0]}</h2>
-        {group(home[8].slice(1), 2).map(([q], i) => (
-          <details key={q}>
-            <summary>{q}</summary>
-            <p>
-              {
-                [
-                  "Choose a smaller pack to try a shape, or a larger one for busy kitchens.",
-                  "Add packs to your enquiry and send your contact details. We will confirm the total.",
-                  "Keep the packaging and contact us with a photo.",
-                  "Reseal after opening and store in a cool, dry place.",
-                ][i]
-              }
-            </p>
-          </details>
-        ))}
+        <div className="rows">
+          {group(home[8].slice(1), 2).map(([q], i) => (
+            <details key={q}>
+              <summary>{q}</summary>
+              <p>
+                {
+                  [
+                    "Choose a smaller pack to try a shape, or a larger one for busy kitchens.",
+                    "Add packs to your enquiry and send your contact details. We will confirm the total.",
+                    "Keep the packaging and contact us with a photo.",
+                    "Reseal after opening and store in a cool, dry place.",
+                  ][i]
+                }
+              </p>
+            </details>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -423,7 +564,7 @@ function Home() {
     sp = pasta.find((p) => idx(p) === 3);
   return mc ? (
     <>
-      <Hero frame={11} to={url("shapes")} label="Explore shapes" />
+      <Hero frame={11} to={url("trade")} label="Ask for a price" />
       <div className="stripe" />
       <Shelf title={crunch[3][0]} list={pasta} id="shapes" />
       <div id="sizes" />
@@ -444,7 +585,7 @@ function Home() {
     </>
   ) : (
     <>
-      <Hero to="#pasta" label="Explore pasta" />
+      <Hero to="#pasta" label="See our pasta" />
       <section className="statement">
         <h2>{home[1][0]}</h2>
         <div className="flex flex-wrap justify-center gap-6">
@@ -461,31 +602,42 @@ function Home() {
         link="#pasta"
       />
       <Facts image={5} data={home[3]} dark />
-      <Shelf
-        list={spice}
-        title={home[4][0]}
-        more="See all seasonings"
-        link="#seasonings"
-      />
-      {sp && (
-        <section className="tonight">
-          <picture>
-            <source media="(max-width:760px)" srcSet={pic(15)} />
-            <img
-              loading="lazy"
-              src={pic(12)}
-              alt="Spaghetti with tomato and basil"
-            />
-          </picture>
-          <article>
-            <a href={path(sp)}>
-              <h3>{sp.name}</h3>
-              {home[10][1]}
-            </a>
-            <Buy p={sp} />
-          </article>
-        </section>
-      )}
+      <div className="finish">
+        {" "}
+        <Shelf
+          list={spice}
+          title={home[4][0]}
+          more="See all seasonings"
+          link="#seasonings"
+        />
+        {sp && (
+          <section className="tonight">
+            <picture>
+              <source media="(max-width:760px)" srcSet={pic(15)} />
+              <img
+                loading="lazy"
+                src={pic(12)}
+                alt="Spaghetti with tomato and basil"
+              />
+            </picture>
+            <article>
+              <a href={path(sp)}>
+                <img src={photo(sp.image)} alt="" loading="lazy" />
+                <div>
+                  <h3>
+                    {sp.name}
+                    <span>, 500 g</span>
+                  </h3>
+                  <p>{home[10][1]}</p>
+                  <small>500 g</small>
+                  <span>{sp.price ? "₹" + sp.price : "[₹ price]"}</span>
+                </div>
+              </a>
+              <Buy p={sp} fixed />
+            </article>
+          </section>
+        )}
+      </div>{" "}
       <Trade />
       <Recipes />
       <Local />
@@ -811,17 +963,23 @@ function Navigation({ route }) {
         </a>
         <nav className={open ? "open" : ""}>
           {links}
+          <a className="mobileSwitch" href={mc ? "#home" : "#miss-crunch"}>
+            {mc ? "La Molina" : "Miss Crunch"} ↗
+          </a>
           <a href={url("stores")}>Where to buy</a>
         </nav>
+        <a className="where" href={url("stores")}>
+          Where to buy
+        </a>
         <a className="enq" href={url("enquiry")}>
-          Enquiry ({count})
+          Enquiry (<span key={count}>{count}</span>)
         </a>
         <button
           aria-label="Menu"
           aria-expanded={open}
           onClick={() => set(!open)}
         >
-          {open ? <X /> : <Menu />}
+          {open ? "Close" : "Menu"}
         </button>
       </header>
       <main>
@@ -832,17 +990,32 @@ function Navigation({ route }) {
       </main>
       {mc && <div className="stripe" />}
       <footer>
-        <div>
-          {links}
-          <a href={url("how-to-order")}>How to order</a>
-          <a href={url("stores")}>Where to buy</a>
-          <a href={url("questions")}>Questions</a>
-          {settings.admin && <a href="#admin">Admin</a>}
+        <div className="contacts">
+          <div>
+            {settings.whatsapp ? "+" + settings.whatsapp : "[Phone number]"}
+            <br />
+            [Email address]
+          </div>
+          <div className="footLinks">
+            <a href={url("pasta")}>Pasta</a>
+            <a href={url(mc ? "sizes" : "seasonings")}>
+              {mc ? "Pack sizes" : "Seasonings"}
+            </a>
+            <a href={url("for-business")}>For business</a>
+            <a href={url("how-to-order")}>How to order</a>
+            <a href={url("stores")}>Where to buy</a>
+            <a href={url("questions")}>Questions</a>
+          </div>
         </div>
         <a href={url("home")}>
           <Mark />
         </a>
-        © 2027 {brand}
+        <div className="legal">
+          <span>© 2027 {brand} Foods</span>
+          <span>FSSAI licence [number]</span>
+          <span>[Office address]</span>
+          {settings.admin && <a href="#admin">Admin</a>}
+        </div>
       </footer>
     </>
   );
@@ -910,11 +1083,32 @@ export default function App() {
       } else window.scrollTo(0, y);
     }
     reset();
+    const header = document.querySelector(".shop header");
+    let anchor = scrollY;
+    function followScroll() {
+      if (!header) return;
+      const y = Math.max(
+        0,
+        Math.min(scrollY, document.documentElement.scrollHeight - innerHeight),
+      );
+      const delta = y - anchor;
+      if (
+        y <= header.offsetHeight ||
+        header.querySelector(".open,:focus-visible")
+      ) {
+        header.classList.remove("away");
+      } else if (delta >= 14 || delta <= -6) {
+        header.classList.toggle("away", delta > 0);
+      } else return;
+      anchor = y;
+    }
+    window.addEventListener("scroll", followScroll, { passive: true });
     const same = (e) => {
       if (e.target.closest("a")?.getAttribute("href") === hash) reset();
     };
     document.addEventListener("click", same);
     return () => {
+      window.removeEventListener("scroll", followScroll);
       smooth?.destroy();
       window.removeEventListener("hashchange", update);
       document.removeEventListener("click", same);

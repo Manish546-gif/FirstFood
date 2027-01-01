@@ -710,7 +710,7 @@ summary {
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     .shop :is(.heading, .statement h2, .panel h2, .recipes article) {
-      animation: enter linear both;
+      animation: editorialLift linear;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }

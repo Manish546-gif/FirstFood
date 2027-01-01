@@ -1,0 +1,1085 @@
+/* Warm editorial, desktop frame 1440 */
+.shop {
+  --rule: #cfbba5;
+  --pad: 2.222222vw;
+  header {
+    height: clamp(82px, 7.111vw, 122px);
+    gap: 32px;
+    transition:
+      transform 0.38s cubic-bezier(0.22, 0.7, 0.22, 1),
+      box-shadow 0.3s;
+  }
+  header.away:not(:has(:focus-visible, .open)) {
+    transform: translateY(-102%);
+  }
+  header .mark {
+    width: clamp(118px, 10.416667vw, 200px);
+  }
+  .enq {
+    border: 0;
+    padding: 0;
+    transition: color 0.25s;
+  }
+  .enq:hover {
+    background: none;
+    color: #a47724;
+  }
+  .enq span {
+    display: inline-block;
+    animation: countIn 0.38s both;
+  }
+  .switch,
+  .choices button,
+  .pill,
+  summary:after {
+    transition:
+      background-color 0.32s,
+      color 0.32s,
+      transform 0.32s,
+      border-color 0.32s;
+  }
+  .switch:hover {
+    transform: translateY(-2px);
+  }
+  .pill:active,
+  .choices button:active {
+    transform: scale(0.96);
+  }
+  .pill {
+    min-width: 194px;
+    min-height: 54px;
+    padding: 15px 24px;
+  }
+  .hero.f0 {
+    height: 55.41667vw;
+  }
+  .f0:before {
+    background: linear-gradient(90deg, #1a1a1a80, transparent 50%);
+  }
+  .heroText {
+    padding-top: 3.05556vw;
+  }
+  .heroText p {
+    margin: 20px 0;
+    max-width: 320px;
+  }
+  .f0 .heroText p {
+    margin: 34px 0 18px 4px;
+  }
+  .f0 .pill {
+    width: 250px;
+    margin-left: 4px;
+  }
+  .f0 .arrow {
+    margin: 18px 0 0 4px;
+    gap: 8px;
+  }
+  .heroText .pill {
+    animation-delay: 0.12s;
+  }
+  .heroText .arrow {
+    animation-delay: 0.18s;
+  }
+  .statement {
+    gap: 36px;
+  }
+  .statement > div {
+    gap: 40px;
+  }
+  .shelf {
+    padding-block: 7.64vw 8.33333vw;
+  }
+  .statement + .shelf {
+    padding-top: 0;
+  }
+  .shelf.spices {
+    padding-block: 9.02778vw;
+  }
+  .heading {
+    align-items: end;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 22px;
+  }
+  .heading h2 {
+    display: flex;
+    gap: 8px;
+  }
+  .heading sup {
+    position: static;
+    line-height: 32px;
+  }
+  .heading .arrow {
+    gap: 8px;
+  }
+  .shelf .gridShop {
+    gap: 24px 1.66667vw;
+    margin-top: 24px;
+  }
+  .shot {
+    border-radius: 4px;
+  }
+  .shelf article {
+    position: relative;
+  }
+  .shelf article > a:first-child {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+  .shot {
+    grid-column: 1/-1;
+  }
+  .shelf h3 {
+    margin: 14px 0 0;
+  }
+  .shelf .shot ~ p {
+    color: #30251f;
+    margin: 2px 0 0;
+    grid-column: 1/-1;
+  }
+  .pack .price {
+    grid-area: 2/2;
+    margin-top: 14px;
+    font-size: 19px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  .pouch .shot {
+    aspect-ratio: 442.67/580;
+  }
+  .pouch h3 {
+    margin-top: 16px;
+  }
+  .pouch .price {
+    margin-top: 2px;
+  }
+  .gridShop .pack .buy {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 18px;
+    gap: 8px;
+  }
+  .shelf .choices {
+    gap: 16px;
+    margin: 0;
+  }
+  .shelf .choices button {
+    flex: none;
+    font-size: 16px;
+    line-height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: inset 0 -1px transparent;
+    transition: box-shadow 0.25s;
+  }
+  .shelf .choices button[aria-pressed="true"],
+  .shelf .choices button:hover {
+    box-shadow: inset 0 -1px;
+  }
+  .shelf .buy .pill,
+  .tonight .buy .pill {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid;
+    width: 146px;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    justify-content: center;
+    font-size: 16px;
+    line-height: 24px;
+    padding: 0;
+    white-space: nowrap;
+  }
+  .shelf .buy svg,
+  .tonight .buy svg {
+    display: none;
+  }
+  :is(.shelf, .tonight) .buy .pill:is(:hover, [data-added="true"]) {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: none;
+  }
+  .pouch .buy {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: auto;
+  }
+  .delivery {
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 0;
+    margin-top: 24px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+  .split.dark,
+  #trade {
+    min-height: 52.77778vw;
+  }
+  .split.dark > img,
+  #trade > img {
+    height: 100%;
+    max-height: none;
+    min-height: 0;
+    position: absolute;
+    width: 50%;
+  }
+  .split.dark,
+  #trade {
+    position: relative;
+  }
+  .split.dark .panel,
+  #trade .panel {
+    grid-column: 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    padding: 2.5vw var(--pad) 2.5vw 2.5vw;
+  }
+  .split.dark .panel h2 {
+    margin-bottom: auto;
+    padding-bottom: 26px;
+    color: white;
+  }
+  .split.dark .fact {
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    align-items: start;
+    padding: 18px 0;
+    color: var(--alt);
+  }
+  .split.dark .fact b {
+    color: white;
+    font:
+      400 19px/28px "Host Grotesk Variable",
+      sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .tonight {
+    height: 59.72222vw;
+    padding: 0 6px var(--pad);
+  }
+  .tonight article {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 460px;
+    max-width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+  }
+  .tonight article a {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .tonight article img {
+    width: 92px;
+    height: 124px;
+    border-radius: 4px;
+    object-fit: cover;
+    transition: transform 0.5s;
+  }
+  .tonight article a:hover img {
+    transform: scale(1.04);
+  }
+  .tonight h3 {
+    font:
+      400 19px/28px "Host Grotesk Variable",
+      sans-serif;
+    letter-spacing: -0.01em;
+  }
+  .tonight article p,
+  .tonight small {
+    font-size: 14px;
+    line-height: 20px;
+    margin: 2px 0;
+    color: #30251f;
+  }
+  .tonight small {
+    display: none;
+  }
+  .tonight .buy {
+    margin: 0 8px 0 0;
+    width: auto;
+  }
+  #trade h2 {
+    margin-bottom: 22px;
+  }
+  #trade p {
+    max-width: 440px;
+  }
+  #trade form {
+    margin-top: auto;
+    max-width: 440px;
+    padding-bottom: 34px;
+  }
+  #trade input,
+  #trade textarea {
+    height: 47px;
+    padding: 10px 0;
+    margin-bottom: 20px;
+    resize: vertical;
+  }
+  #trade .pill {
+    margin: 16px 0;
+    display: inline-flex;
+  }
+  #trade p:empty {
+    display: none;
+  }
+  #cooking {
+    padding-block: 9.02778vw;
+  }
+  #cooking > h2 {
+    font-size: 7.2222vw;
+    line-height: 1;
+    margin-bottom: 6.66667vw;
+  }
+  .recipes {
+    grid-template-columns: 55.41667vw 31.11111vw;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .recipes article + article {
+    margin-top: -21.11111vw;
+  }
+  .recipes img {
+    aspect-ratio: 798/598;
+    border-radius: 4px;
+  }
+  .recipes article + article img {
+    aspect-ratio: 448/560;
+  }
+  .recipes h3 {
+    margin: 16px 0 8px;
+  }
+  .recipes p {
+    max-width: 420px;
+    margin: 0;
+  }
+  .recipes .arrow {
+    margin-top: 16px;
+    gap: 8px;
+  }
+  #stores .panel {
+    display: grid;
+    grid-template-columns: 50.14535% 1fr;
+    padding: 0 var(--pad) 110px;
+  }
+  #stores #questions {
+    padding-bottom: 130px;
+  }
+  #stores h2 {
+    margin: 0;
+  }
+  .rows {
+    border-bottom: 1px solid var(--rule);
+  }
+  .rows > a,
+  .rows summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 68px;
+    margin: 0;
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .rows > a,
+  .rows details {
+    border-top: 1px solid var(--rule);
+    padding: 0;
+  }
+  .rows summary span,
+  .rows > a span {
+    font-size: 16px;
+  }
+  .rows summary:has(span):after {
+    display: none;
+  }
+  .rows details[open] summary:after {
+    content: "+";
+    transform: rotate(45deg);
+  }
+  footer {
+    padding: 56px var(--pad) 32px;
+  }
+  footer > div {
+    justify-content: space-between;
+  }
+  footer .mark {
+    aspect-ratio: 1376/535.59;
+    margin: 88px 0;
+    color: white;
+  }
+  footer > a:hover {
+    background: none;
+  }
+  .contacts > div:first-child {
+    font:
+      400 38px/44px "EB Garamond Variable",
+      serif;
+    letter-spacing: -0.02em;
+  }
+  .footLinks {
+    display: grid;
+    grid-template-rows: repeat(3, 24px);
+    grid-auto-flow: column;
+    gap: 8px 96px;
+  }
+  .legal {
+    font:
+      400 14px/20px "Host Grotesk Variable",
+      sans-serif;
+    letter-spacing: normal;
+  }
+  .detail {
+    grid-template-columns: 340fr 600fr 340fr;
+    gap: 3.33333vw;
+    align-items: start;
+    padding-block: 28px 8.333vw;
+  }
+  .detail .panel {
+    align-self: start;
+    padding-top: 44px;
+  }
+  .detail .choices {
+    flex-direction: column;
+    align-items: stretch;
+    margin: 10px 0 28px;
+  }
+  .detail .choices button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 60px;
+    padding: 0 16px;
+    border-radius: 4px;
+    font-size: 19px;
+  }
+  .detail .choices button:before {
+    content: "";
+    border: 1px solid;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+  }
+  .detail .choices button[aria-pressed="true"]:before {
+    background: currentColor;
+    box-shadow: inset 0 0 0 4px var(--paper);
+  }
+  .detail small {
+    font-size: 14px;
+  }
+  .detail .buy .pill {
+    height: 62px;
+  }
+}
+.shop:not(.mc) footer :is(.footLinks, .legal) {
+  color: var(--alt);
+}
+.shop.mc {
+  .stripe {
+    height: 24px;
+  }
+  .hero .pill {
+    background: #b51f24;
+  }
+  .hero .pill:hover {
+    background: var(--ink);
+  }
+  .heroText p {
+    max-width: 400px;
+  }
+  #shapes {
+    padding-block: 100px;
+  }
+  #shapes .heading {
+    border: none;
+    padding: 0;
+  }
+  #shapes sup {
+    display: none;
+  }
+  #shapes > p {
+    margin: 16px 0 52px;
+    font-size: 19px;
+    line-height: 28px;
+  }
+  .range .shot {
+    aspect-ratio: 442.67/496;
+  }
+  .range article:nth-child(4):last-child .shot {
+    aspect-ratio: 909/444;
+  }
+}
+@keyframes countIn {
+  from {
+    transform: translateY(4px);
+    opacity: 0.4;
+  }
+}
+@media (min-width: 1051px) {
+  .shop nav {
+    gap: 32px;
+    position: absolute;
+    left: 47.708%;
+    transform: translateX(-50%);
+  }
+  .shop nav a:last-child {
+    display: none;
+  }
+  .shop .where {
+    margin-left: auto;
+  }
+}
+@media (max-width: 1050px) {
+  .shop {
+    .where {
+      display: none;
+    }
+    .detail {
+      grid-template-columns: 1fr 1fr;
+    }
+    .shelf .gridShop {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .shelf .pouch .buy {
+      position: static;
+      margin-top: 12px;
+    }
+    .split.dark .panel h2,
+    #trade h2 {
+      white-space: normal;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .shop {
+    --pad: 16px;
+    header {
+      height: 72px;
+      gap: 10px;
+    }
+    header .mark {
+      width: min(28.72vw, 112px);
+    }
+    .enq {
+      font-size: 16px;
+    }
+    .switch {
+      display: none;
+    }
+    nav.open {
+      padding: 20px 16px;
+    }
+    .hero.f0 {
+      min-height: 0;
+      height: 197.9487vw;
+      max-height: 900px;
+    }
+    .f0:before {
+      background: linear-gradient(#1a1a1a66, transparent 50%);
+    }
+    .heroText {
+      padding-top: 32px;
+    }
+    .f0 .pill {
+      margin: 16px 0 0;
+    }
+    .f0 .arrow {
+      margin: 16px 0 0;
+    }
+    .statement {
+      min-height: 448px;
+      gap: 28px;
+      padding: 60px 16px;
+    }
+    .statement > div {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 28px 24px;
+    }
+    .statement h2 {
+      white-space: normal;
+      text-wrap: wrap;
+    }
+    .shelf,
+    .shelf.spices {
+      padding-block: 76px;
+    }
+    .heading {
+      padding-bottom: 18px;
+    }
+    .heading h2 {
+      display: block;
+      text-wrap: wrap;
+    }
+    .heading :is(.arrow, sup) {
+      display: none;
+    }
+    .shelf .gridShop {
+      gap: 32px 14px;
+      margin-top: 18px;
+    }
+    .shot {
+      aspect-ratio: 172/238;
+    }
+    .shelf h3 {
+      margin-top: 10px;
+    }
+    .shelf article > a:first-child {
+      display: block;
+    }
+    .pack .price {
+      display: block;
+      margin-top: 1px;
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .pack .shot ~ p {
+      min-height: 41px;
+      margin: 1px 0 0;
+      text-wrap: wrap;
+    }
+    .gridShop .pack .buy {
+      display: block;
+      padding-top: 10px;
+    }
+    .shelf .choices {
+      height: 28px;
+      margin-bottom: 10px;
+    }
+    .shelf .buy .pill {
+      height: 48px;
+      width: 100%;
+    }
+    .delivery {
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .split.dark,
+    #trade {
+      display: flex;
+    }
+    .split.dark > img,
+    #trade > img {
+      position: static;
+      width: 100%;
+      height: 100vw;
+    }
+    #trade > img {
+      height: 76.923vw;
+    }
+    .split.dark .panel,
+    #trade .panel {
+      padding: 32px 16px;
+    }
+    .split.dark .panel h2 {
+      padding: 0;
+      margin-bottom: 64px;
+    }
+    .split.dark .fact {
+      padding: 15px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .split.dark .fact b {
+      font-size: 16px;
+      line-height: 24px;
+    }
+    .split.dark .fact span {
+      font-size: 14px;
+      line-height: 20px;
+      text-align: right;
+    }
+    .finish {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+    .tonight {
+      height: 133.333vw;
+      min-height: 0;
+      padding: 16px;
+    }
+    .tonight article {
+      width: 100%;
+      padding: 12px;
+    }
+    .tonight article a {
+      gap: 12px;
+    }
+    .tonight article img {
+      width: 76px;
+      height: 104px;
+    }
+    .tonight h3 span,
+    .tonight article p {
+      display: none;
+    }
+    .tonight small {
+      display: block;
+    }
+    .tonight .buy {
+      margin-right: 2px;
+    }
+    .spices .gridShop {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .spices .pouch {
+      padding: 31px 0 31px calc(41.9% + 14px);
+      min-height: 206px;
+    }
+    .spices .pouch .shot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 41.9%;
+      aspect-ratio: 150/196;
+    }
+    .spices .pouch h3 {
+      margin: 0;
+    }
+    .spices .pouch .price {
+      display: block;
+      margin: 0;
+    }
+    .spices .pouch .buy {
+      width: 100%;
+    }
+    #trade .panel {
+      min-height: 565px;
+    }
+    #trade h2 {
+      margin-bottom: 18px;
+    }
+    #trade form {
+      padding: 0;
+      margin: 0;
+    }
+    #trade input,
+    #trade textarea {
+      height: 49px;
+      margin-bottom: 18px;
+    }
+    #trade .pill {
+      margin: 0;
+      width: 100%;
+    }
+    #cooking {
+      padding-block: 76px;
+    }
+    #cooking > h2 {
+      font-size: 56px;
+      margin-bottom: 28px;
+    }
+    .recipes {
+      gap: 44px;
+    }
+    .recipes img {
+      aspect-ratio: 358/290;
+    }
+    .recipes article + article {
+      margin: 0 0 0 26.8156%;
+    }
+    .recipes article + article img {
+      aspect-ratio: 262/330;
+    }
+    .recipes h3 {
+      margin: 12px 0;
+      white-space: normal;
+    }
+    .recipes .arrow {
+      margin-top: 12px;
+    }
+    #stores .panel,
+    #stores #questions {
+      display: block;
+      padding-bottom: 72px;
+    }
+    #stores #questions {
+      padding-bottom: 94px;
+    }
+    #stores h2 {
+      margin-bottom: 22px;
+      white-space: pre-line;
+    }
+    #stores .panel:first-child h2 {
+      white-space: normal;
+      text-wrap: wrap;
+    }
+    .rows > a,
+    .rows summary {
+      min-height: 62px;
+      font-size: 16px;
+    }
+    footer {
+      padding: 40px 16px 28px;
+    }
+    footer .contacts,
+    footer .legal {
+      display: flex;
+      align-items: start;
+      flex-direction: column;
+      gap: 44px;
+    }
+    .footLinks {
+      width: 100%;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 0;
+    }
+    footer .mark {
+      margin: 44px 0;
+    }
+    footer .legal {
+      flex-direction: column-reverse;
+      gap: 4px;
+    }
+    .detail > img {
+      height: auto;
+      aspect-ratio: 390/508;
+      width: 100%;
+    }
+  }
+  .shop.mc {
+    .stripe {
+      height: 16px;
+    }
+    .f11 {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      max-height: none;
+      min-height: 0;
+    }
+    .f11 .heroText {
+      padding: 28px 16px 32px;
+    }
+    .f11 .heroText p {
+      margin: 8px 0 16px;
+    }
+    .f11 .pill {
+      width: 100%;
+    }
+    .f11 picture {
+      position: static;
+      order: 2;
+      height: 138.46vw;
+    }
+    .f11:before {
+      display: none;
+    }
+    #shapes .gridShop {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+@media (max-width: 365px) {
+  .shop .tonight .buy .pill {
+    width: 112px;
+    font-size: 14px;
+  }
+  .shop .tonight article img {
+    width: 56px;
+    height: 86px;
+  }
+  .shop .shelf .buy .pill {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop header.away {
+    transition: none;
+  }
+}
+@media (min-width: 761px) {
+  .shop .mobileSwitch {
+    display: none;
+  }
+}
+.shop {
+  .narrowText {
+    display: none;
+  }
+  .delivery {
+    padding-bottom: 17px;
+  }
+  .rows > a,
+  .rows .shopSearch {
+    min-height: 69px;
+  }
+  .shopSearch {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+    font-size: 19px;
+    letter-spacing: -0.01em;
+  }
+  .shopSearch span {
+    font-size: 16px;
+  }
+  #trade form:has(+ small) {
+    padding-bottom: 0;
+  }
+  #trade .panel > small {
+    font-size: 14px;
+    line-height: 20px;
+    color: #30251f;
+  }
+  #trade form:has(+ small) .pill {
+    margin-bottom: 16px;
+  }
+  .where:hover {
+    text-decoration: underline;
+    text-decoration-color: #bf923b;
+    text-underline-offset: 6px;
+  }
+}
+@media (max-width: 760px) {
+  .shop {
+    header {
+      gap: 22px;
+    }
+    .narrowText {
+      display: inline;
+      white-space: pre-line;
+    }
+    .wideText {
+      display: none;
+    }
+    .f0 .pill {
+      width: 100%;
+    }
+    .rows > a,
+    .rows .shopSearch {
+      min-height: 63px;
+      font-size: 16px;
+    }
+    #stores #questions {
+      padding-bottom: 72px;
+    }
+    #stores #questions h2 {
+      line-height: 46px;
+    }
+    #trade .panel {
+      padding-bottom: 40px;
+    }
+    #trade form:has(+ small) .pill {
+      margin-bottom: 18px;
+    }
+    #trade .panel > small {
+      width: 100%;
+      white-space: nowrap;
+      font-size: min(14px, 3.5vw);
+    }
+  }
+}
+@keyframes editorialLift {
+  from {
+    transform: translateY(12px);
+    opacity: 0.85;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.shop {
+  .where,
+  .enq {
+    white-space: nowrap;
+  }
+  .pill[data-added="true"] {
+    animation: confirmPack 0.36s ease-out;
+  }
+  .rows summary {
+    transition: color 0.25s;
+  }
+  .rows summary:hover {
+    color: #96722c;
+  }
+  input,
+  textarea {
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    box-shadow: 0 1px currentColor;
+    border-color: currentColor;
+  }
+  .f0 .heroText p {
+    max-width: 250px;
+  }
+}
+@keyframes confirmPack {
+  50% {
+    transform: scale(0.97);
+  }
+}
+@media (hover: hover) and (min-width: 1051px) {
+  .shop header .switch {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity 0.25s,
+      transform 0.3s;
+  }
+  .shop header:is(:has(> a:first-child:hover), :focus-within) .switch,
+  .shop header .switch:hover {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1150px) and (min-width: 1051px) {
+  .shop nav {
+    gap: 20px;
+  }
+  .shop header {
+    gap: 18px;
+  }
+  .shop .shelf .choices {
+    gap: 8px;
+  }
+  .shop .shelf .buy .pill {
+    width: 130px;
+  }
+  .shop .pouch .buy {
+    position: static;
+    margin-top: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .shop nav.open {
+    animation: enter 0.28s ease-out;
+  }
+  .shop .recipes .arrow {
+    font-size: clamp(13px, 4vw, 16px);
+    gap: 4px;
+  }
+  .shop .detail .choices button {
+    font-size: 18px;
+  }
+  .shop .detail .choices button small {
+    margin-left: auto;
+  }
+}
+@media (max-width: 365px) {
+  .shop .pad:not(.shelf) .gridShop {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
