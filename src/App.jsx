@@ -662,37 +662,10 @@ function Home() {
     </>
   );
 }
-function ProductGallery({ product }) {
+function Detail({ p }) {
   const [selected, select] = useState(0);
   // Temporary previews until each product has its own set of photos.
-  const images = Array(4).fill(photo(product.image));
-  return (
-    <figure className="productGallery">
-      <img
-        key={selected}
-        className="galleryMain"
-        src={images[selected]}
-        alt={product.name}
-        fetchPriority="high"
-      />
-      <div className="galleryThumbs" role="group" aria-label="Product images">
-        {images.map((src, index) => (
-          <button
-            key={index}
-            type="button"
-            aria-label={`Show ${product.name} image ${index + 1} of ${images.length}`}
-            aria-pressed={index === selected}
-            onClick={() => select(index)}
-          >
-            <img src={src} alt="" />
-          </button>
-        ))}
-      </div>
-    </figure>
-  );
-}
-
-function Detail({ p }) {
+  const images = Array(4).fill(photo(p.image));
   const { url, products } = useShop(),
     n = idx(p),
     f = copy[frames[n]],
@@ -703,15 +676,46 @@ function Detail({ p }) {
   return (
     <>
       <section className="detail">
-        <div>
-          <a href={url(p.category.toLowerCase())}>{p.category}</a> / {p.name}
-          <h1>{p.name}</h1>
-          <p>{p.description || info[2]}</p>
-          <Buy detail p={p} />
-          <p>Nothing to pay now. We’ll confirm the price and delivery cost.</p>
-          <Link to={url("for-business")}>Buying for a kitchen or shop?</Link>
+        <div className="productInfo">
+          <div>
+            <a href={url(p.category.toLowerCase())}>{p.category}</a> / {p.name}
+            <h1>{p.name}</h1>
+            <p>{p.description || info[2]}</p>
+            <Buy detail p={p} />
+          </div>
+          <div
+            className="galleryThumbs"
+            role="group"
+            aria-label="Product images"
+          >
+            {images.map((src, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Show ${p.name} image ${index + 1} of ${images.length}`}
+                aria-pressed={index === selected}
+                onClick={() => select(index)}
+              >
+                <img src={src} alt="" />
+              </button>
+            ))}
+          </div>
+          <div>
+            <p>
+              Nothing to pay now. We’ll confirm the price and delivery cost.
+            </p>
+            <Link to={url("for-business")}>Buying for a kitchen or shop?</Link>
+          </div>
         </div>
-        <ProductGallery key={p.id} product={p} />
+        <figure className="productGallery">
+          <img
+            key={selected}
+            className="galleryMain"
+            src={images[selected]}
+            alt={p.name}
+            fetchPriority="high"
+          />
+        </figure>
         <Facts
           data={[
             "Good to know",

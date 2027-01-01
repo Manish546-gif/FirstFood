@@ -718,7 +718,7 @@ summary {
 }
 
 .shop:not(.mc) .shot + h3,
-.shop .detail > div:first-child > p:first-of-type,
+.shop .detail .productInfo > div:first-child > p:first-of-type,
 .shop .hero:not(.f0) .heroText p {
   font:
     400 19px/28px "Host Grotesk Variable",
