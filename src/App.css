@@ -148,7 +148,7 @@ summary {
   picture,
   picture img,
   .split > img,
-  .detail > img,
+  .detail .galleryMain,
   .shot img {
     width: 100%;
     height: 100%;
@@ -426,7 +426,7 @@ summary {
     gap: 3vw;
     padding: 2vw var(--pad) 6vw;
   }
-  .detail img {
+  .detail .galleryMain {
     aspect-ratio: 600/780;
     height: auto;
   }
@@ -659,7 +659,7 @@ summary {
       padding: 0 16px 44px;
       gap: 32px;
     }
-    .detail > img {
+    .detail .galleryMain {
       order: -1;
       height: 102vw;
       object-fit: contain;

@@ -845,7 +845,7 @@
       flex-direction: column-reverse;
       gap: 4px;
     }
-    .detail > img {
+    .detail .galleryMain {
       height: auto;
       aspect-ratio: 390/508;
       width: 100%;
@@ -1081,5 +1081,69 @@
 @media (max-width: 365px) {
   .shop .pad:not(.shelf) .gridShop {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Temporary square corners for the Add to enquiry button test. */
+.shop .buy .pill {
+  border-radius: 0;
+}
+
+.shop {
+  .productGallery {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  .galleryThumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 1vw, 14px);
+    margin: 14px auto 0;
+    max-width: 426px;
+  }
+  .galleryThumbs button {
+    aspect-ratio: 1;
+    padding: 3px;
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    transition: border-color 180ms, box-shadow 180ms;
+  }
+  .galleryThumbs button:hover,
+  .galleryThumbs button[aria-pressed="true"] {
+    border-color: var(--ink);
+  }
+  .galleryThumbs button[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+  .galleryThumbs button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+  .galleryThumbs img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #eee5d9;
+  }
+}
+@media (max-width: 760px) {
+  .shop .productGallery {
+    order: -1;
+  }
+  .shop .galleryThumbs {
+    margin-top: 10px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .galleryMain {
+    animation: gallerySelect 220ms ease-out;
+  }
+}
+@keyframes gallerySelect {
+  from {
+    opacity: 0.82;
+    transform: scale(0.99);
   }
 }

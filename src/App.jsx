@@ -612,12 +612,6 @@ function Home() {
       <Hero to="#pasta" label="See our pasta" />
       <section className="statement">
         <h2>{home[1][0]}</h2>
-        <div className="flex flex-wrap justify-center gap-6">
-          <a href="#pasta">Pasta ({pasta.length})</a>
-          <a href="#seasonings">Seasonings ({spice.length})</a>
-          <a href="#for-business">For business</a>
-          <a href="#stores">Where to buy</a>
-        </div>
       </section>
       <Shelf
         title={home[2][0]}
@@ -668,6 +662,36 @@ function Home() {
     </>
   );
 }
+function ProductGallery({ product }) {
+  const [selected, select] = useState(0);
+  // Temporary previews until each product has its own set of photos.
+  const images = Array(4).fill(photo(product.image));
+  return (
+    <figure className="productGallery">
+      <img
+        key={selected}
+        className="galleryMain"
+        src={images[selected]}
+        alt={product.name}
+        fetchPriority="high"
+      />
+      <div className="galleryThumbs" role="group" aria-label="Product images">
+        {images.map((src, index) => (
+          <button
+            key={index}
+            type="button"
+            aria-label={`Show ${product.name} image ${index + 1} of ${images.length}`}
+            aria-pressed={index === selected}
+            onClick={() => select(index)}
+          >
+            <img src={src} alt="" />
+          </button>
+        ))}
+      </div>
+    </figure>
+  );
+}
+
 function Detail({ p }) {
   const { url, products } = useShop(),
     n = idx(p),
@@ -687,7 +711,7 @@ function Detail({ p }) {
           <p>Nothing to pay now. We’ll confirm the price and delivery cost.</p>
           <Link to={url("for-business")}>Buying for a kitchen or shop?</Link>
         </div>
-        <img src={photo(p.image)} alt={p.name} />
+        <ProductGallery key={p.id} product={p} />
         <Facts
           data={[
             "Good to know",
