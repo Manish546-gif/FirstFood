@@ -5,6 +5,7 @@ import App from "./App.jsx";
 
 import { refreshStore } from "./catalog";
 
+history.scrollRestoration = "manual";
 if (["", "#home", "#la-molina"].includes(location.hash)) {
   const hero = new Image();
   hero.fetchPriority = "high";

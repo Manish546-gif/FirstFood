@@ -6,6 +6,7 @@ import {
   createContext,
   useContext,
 } from "react";
+import { connectMarker } from "./scrollMarker";
 import Lenis from "lenis";
 import { ArrowRight } from "lucide-react";
 import { catalog, settings, photo, ids, pic, refreshStore } from "./catalog";
@@ -39,6 +40,29 @@ const group = (a, n) =>
   );
 const home = copy[0],
   crunch = copy[11];
+function ScrollMarker({ mc }) {
+  return (
+    <div className="scrollRail" aria-hidden="true">
+      <div className="scrollGrip">
+        {mc ? (
+          <svg viewBox="0 0 64 50">
+            <path d="M1 36C10 27 12 16 9 1Q21 0 32 17Q46 8 63 14Q53 30 55 49Q40 49 30 31Q17 42 1 36Z" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 32 32">
+            {[0, 90, 180, 270].map((angle) => (
+              <path
+                key={angle}
+                transform={"rotate(" + angle + " 16 16)"}
+                d="M1 1C12 1 15 4 15 15C4 15 1 12 1 1Z"
+              />
+            ))}
+          </svg>
+        )}
+      </div>
+    </div>
+  );
+}
 function ResponsiveText({ desktop, mobile }) {
   return (
     <>
@@ -726,14 +750,24 @@ function Collection({ herbs }) {
     t = copy[f];
   return (
     <>
-      <Hero frame={f} to="#all" label={t[2][0]} />
-      <Shelf id="all" list={herbs ? spice : pasta} title={t[2][0]} />
+      <Hero
+        frame={f}
+        to={herbs ? "#all-seasonings" : "#all-pasta"}
+        label={t[2][0]}
+      />
+      <Shelf
+        id={herbs ? "all-seasonings" : "all-pasta"}
+        list={herbs ? spice : pasta}
+        title={t[2][0]}
+      />
       <Tiles
         data={t[3]}
         skip={herbs ? 1 : 2}
         start={herbs ? 23 : 17}
         links={(herbs ? [6, 7, 8, 8] : [1, 2, 3, 4]).map(
-          (i) => catalog.find((p) => idx(p) === i)?.href || "#all",
+          (i) =>
+            catalog.find((p) => idx(p) === i)?.href ||
+            (herbs ? "#all-seasonings" : "#all-pasta"),
         )}
       />
       {!herbs && (
@@ -887,8 +921,10 @@ function Page({ route, p }) {
     case "questions":
     case "about":
       return <Home />;
+    case "all-pasta":
     case "pasta":
       return mc ? <Home /> : <Collection />;
+    case "all-seasonings":
     case "seasonings":
       return <Collection herbs />;
     case "business":
@@ -1057,30 +1093,45 @@ export default function App() {
     }
   }, [bag]);
   useLayoutEffect(() => {
-    history.scrollRestoration = "manual";
-    const update = () => set(location.hash);
+    const update = () => {
+      smooth?.stop();
+      set(location.hash);
+    };
     window.addEventListener("hashchange", update);
     document.title =
       brand +
       " · " +
       (catalog.find((p) => p.href === hash)?.name ||
         route.replaceAll("-", " "));
+    // Clear the previous route before Lenis samples the native scroll position.
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     const smooth =
       route !== "admin" &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches
         ? new Lenis({ autoRaf: true, lerp: 0.09, wheelMultiplier: 0.78 })
         : null;
+    function jump(y) {
+      window.scrollTo({ top: y, left: 0, behavior: "instant" });
+      smooth?.scrollTo(y, { immediate: true, force: true });
+    }
+    const rail = document.querySelector(".scrollRail");
+    const disconnect = rail && connectMarker(rail, jump);
+    let frame;
     function reset() {
+      cancelAnimationFrame(frame);
       const target = document.getElementById(route);
-      const y = target
-        ? target.getBoundingClientRect().top +
-          scrollY -
-          (document.querySelector("header")?.offsetHeight || 0)
-        : 0;
-      if (smooth) {
-        smooth.resize();
-        smooth.scrollTo(y, { immediate: true, force: true });
-      } else window.scrollTo(0, y);
+      function place() {
+        smooth?.resize();
+        const y = target
+          ? target.getBoundingClientRect().top +
+            scrollY -
+            (document.querySelector(".shop header")?.offsetHeight || 0)
+          : 0;
+        jump(Math.max(0, y));
+      }
+      place();
+      // History traversal and mobile scroll anchoring may run after layout.
+      frame = requestAnimationFrame(place);
     }
     reset();
     const header = document.querySelector(".shop header");
@@ -1104,11 +1155,29 @@ export default function App() {
     }
     window.addEventListener("scroll", followScroll, { passive: true });
     const same = (e) => {
-      if (e.target.closest("a")?.getAttribute("href") === hash) reset();
+      if (
+        e.defaultPrevented ||
+        e.button ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        e.shiftKey
+      )
+        return;
+      const href = e.target.closest("a")?.getAttribute("href");
+      if (!href?.startsWith("#")) return;
+      e.preventDefault();
+      if (href === hash) reset();
+      else {
+        history.pushState(null, "", href);
+        update();
+      }
     };
     document.addEventListener("click", same);
     return () => {
       window.removeEventListener("scroll", followScroll);
+      cancelAnimationFrame(frame);
+      disconnect?.();
       smooth?.destroy();
       window.removeEventListener("hashchange", update);
       document.removeEventListener("click", same);
@@ -1151,6 +1220,7 @@ export default function App() {
       {!mc && route === "home" && <HomeLoader />}
       <div className={"shop " + (mc ? "mc" : "")}>
         {settings.announcement && <center>{settings.announcement}</center>}
+        <ScrollMarker mc={mc} />
         <Navigation key={hash} route={route} />
       </div>
     </Store.Provider>
