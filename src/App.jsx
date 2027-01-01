@@ -184,7 +184,7 @@ function Buy({ p, detail = false, fixed = false }) {
     </div>
   );
 }
-function Card({ p }) {
+function Card({ p, pouchLayout }) {
   const n = idx(p),
     alt = {
       1: 5,
@@ -203,7 +203,7 @@ function Card({ p }) {
     ? crunch[3][3 + (n - 38) * 2]
     : home[n < 6 ? 2 : 4][n < 6 ? 5 + (n - 1) * 6 : 4 + (n - 6) * 4];
   return (
-    <article className={p.category === "Seasonings" ? "pouch" : "pack"}>
+    <article className={pouchLayout ? "pouch" : "pack"}>
       <a href={path(p)}>
         <div className="shot">
           <img loading="lazy" src={photo(p.image)} alt={p.name} />
@@ -240,24 +240,22 @@ function Card({ p }) {
         </p>
         {!p.mc && (
           <span className="price">
-            {p.category === "Seasonings" &&
+            {pouchLayout &&
               p.sizes[0].replace(" pouch", "") + "   "}{" "}
             {p.price ? "₹" + p.price : "[₹ price]"}
           </span>
         )}
       </a>
-      <Buy p={p} fixed={p.category === "Seasonings" && p.sizes.length === 1} />
+      <Buy p={p} fixed={pouchLayout && p.sizes.length === 1} />
     </article>
   );
 }
 function Shelf({ list, title, more, link, id }) {
   if (!list.length) return null;
+  const pouchLayout = list.every((p) => p.category === "Seasonings");
   return (
     <section
-      className={
-        "pad shelf " +
-        (list.every((p) => p.category === "Seasonings") ? "spices" : "")
-      }
+      className={"pad shelf " + (pouchLayout ? "spices" : "")}
       id={id}
     >
       <div className="heading">
@@ -284,7 +282,7 @@ function Shelf({ list, title, more, link, id }) {
         style={{ "--cols": Math.min(list.length, list[0].mc ? 3 : 4) }}
       >
         {list.map((p) => (
-          <Card key={p.id} p={p} />
+          <Card key={p.id} p={p} pouchLayout={pouchLayout} />
         ))}
       </div>
       {list.every((p) => !p.mc && p.category === "Pasta") && (
