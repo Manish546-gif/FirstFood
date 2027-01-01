@@ -11,6 +11,7 @@ summary {
   cursor: pointer;
 }
 .shop {
+  letter-spacing: -0.005em;
   --ink: #04361a;
   --paper: #faf7f1;
   --alt: #e5d6c2;
@@ -99,22 +100,23 @@ summary {
   h1,
   h2,
   h3 {
-    font-weight: 300;
-    letter-spacing: -0.055em;
-    line-height: 1.07;
+    font-family: "EB Garamond Variable", Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.158;
     white-space: pre-line;
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(74px, 8.06vw, 170px);
-    line-height: 0.91;
+    font-size: clamp(68px, 7.2222vw, 152px);
+    line-height: 1;
   }
   h2 {
-    font-size: clamp(42px, 4.44vw, 100px);
-    line-height: 1.12;
+    font-size: clamp(42px, 4.7222vw, 100px);
+    line-height: 1.05882;
   }
   h3 {
-    font-size: clamp(26px, 2.36vw, 55px);
+    font-size: clamp(30px, 2.639vw, 55px);
     margin: 18px 0 6px;
   }
   sup {
@@ -231,9 +233,9 @@ summary {
   .statement h2,
   i {
     font:
-      italic 400 clamp(38px, 3.54vw, 84px)/1.09 "EB Garamond Variable",
+      400 clamp(38px, 3.889vw, 84px)/1.17857 "EB Garamond Variable",
       serif;
-    letter-spacing: -0.035em;
+    letter-spacing: -0.02em;
   }
   .pad,
   .panel {
@@ -429,11 +431,12 @@ summary {
     height: auto;
   }
   .detail h1 {
-    font-size: 5vw;
+    font-size: 4.7222vw;
     margin: 32px 0 20px;
   }
   .detail h2 {
-    font-size: 34px;
+    font-size: 38px;
+    line-height: 44px;
   }
   .detail .panel {
     padding: 0;
@@ -557,7 +560,7 @@ summary {
 @media (max-width: 760px) {
   .shop {
     --pad: 16px;
-    font-size: 15px;
+    font-size: 16px;
     header {
       height: 72px;
       gap: 10px;
@@ -585,11 +588,12 @@ summary {
       padding-top: 32px;
     }
     h1 {
-      font-size: clamp(42px, 13vw, 72px);
+      font-size: clamp(42px, 14.36vw, 56px);
       line-height: 1;
     }
     h2 {
-      font-size: 39px;
+      font-size: 42px;
+      line-height: 46px;
       white-space: normal;
     }
     .f0 p {
@@ -606,7 +610,8 @@ summary {
       min-height: 420px;
     }
     .statement h2 {
-      font-size: 34px;
+      font-size: 38px;
+      line-height: 44px;
     }
     .pad,
     .panel {
@@ -664,7 +669,8 @@ summary {
       width: 100%;
     }
     .detail h1 {
-      font-size: 54px;
+      font-size: 42px;
+      line-height: 46px;
       margin-top: 12px;
     }
     .detail .panel {
@@ -708,5 +714,37 @@ summary {
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
     }
+  }
+}
+
+.shop:not(.mc) .shot + h3,
+.shop .detail > div:first-child > p:first-of-type,
+.shop .hero:not(.f0) .heroText p {
+  font:
+    400 19px/28px "Host Grotesk Variable",
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.shop .shot ~ p {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+}
+.shop .detail h1 {
+  line-height: 1.059;
+}
+.shop .f0 .heroText p {
+  max-width: 250px;
+}
+.shop h1,
+.shop h2,
+.shop h3 {
+  overflow-wrap: break-word;
+}
+@media (max-width: 760px) {
+  .shop h3,
+  .shop .detail h2 {
+    font-size: 38px;
+    line-height: 44px;
   }
 }

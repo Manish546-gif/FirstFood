@@ -23,8 +23,8 @@ export default function HomeLoader() {
     const untilDecoded = image => image?.decode?.();
     const assets = [
       untilDecoded(mark),
-      document.fonts.load('300 52px "Host Grotesk Variable"'),
-      document.fonts.load('italic 30px "EB Garamond Variable"'),
+      document.fonts.load('400 16px "Host Grotesk Variable"'),
+      document.fonts.load('400 104px "EB Garamond Variable"'),
       untilDecoded(hero),
     ];
 

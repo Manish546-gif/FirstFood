@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "@fontsource-variable/host-grotesk/wght.css";
-@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "@fontsource-variable/eb-garamond/wght.css";
 @import "lenis/dist/lenis.css";
 /* Preserve native scrolling and the user's high-contrast settings. */
 @media (forced-colors: none) {
