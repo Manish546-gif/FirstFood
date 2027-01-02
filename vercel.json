@@ -1,5 +1,22 @@
 {
   "framework": "vite",
   "buildCommand": "npm run build",
-  "outputDirectory": "dist/client"
+  "outputDirectory": "dist/client",
+  "redirects": [
+    {
+      "source": "/admin",
+      "destination": "https://first-foods-workspace-430d87.capablemarch512.chatgpt.site/admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin.html",
+      "destination": "https://first-foods-workspace-430d87.capablemarch512.chatgpt.site/admin",
+      "permanent": false
+    },
+    {
+      "source": "/admin/index.html",
+      "destination": "https://first-foods-workspace-430d87.capablemarch512.chatgpt.site/admin",
+      "permanent": false
+    }
+  ]
 }

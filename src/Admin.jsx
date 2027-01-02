@@ -822,7 +822,7 @@ export default function Admin({ refreshStore }) {
   return (
     <div className="office">
       <aside>
-        <a href="#home">
+        <a href="/#home">
           <img src={logo} alt="La Molina" />
         </a>
         <div>
@@ -837,7 +837,7 @@ export default function Admin({ refreshStore }) {
             </button>
           ))}
         </div>
-        <a href="#home">
+        <a href="/#home">
           Open storefront <ArrowUpRight size={17} />
         </a>
       </aside>
@@ -852,6 +852,22 @@ export default function Admin({ refreshStore }) {
           </button>
         </div>
         {notice && <p role="status">{notice}</p>}
+        {!data && notice && (
+          <div className="empty">
+            <h2>Administration unavailable</h2>
+            <p>
+              Open the private workspace while signed in with the store owner’s
+              ChatGPT account.
+            </p>
+            <button
+              className="secondary"
+              style={{ margin: "16px auto 0" }}
+              onClick={load}
+            >
+              Try again
+            </button>
+          </div>
+        )}
         {!data ? (
           !notice && "Loading workspace…"
         ) : section === "overview" ? (

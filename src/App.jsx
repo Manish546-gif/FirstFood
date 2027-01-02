@@ -1080,7 +1080,7 @@ function Navigation({ route }) {
           <span>© 2027 {brand} Foods</span>
           <span>FSSAI licence [number]</span>
           <span>[Office address]</span>
-          {settings.admin && <a href="#admin">Admin</a>}
+          {settings.admin && <a href="/admin">Admin</a>}
         </div>
       </footer>
     </>
