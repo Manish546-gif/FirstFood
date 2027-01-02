@@ -61,7 +61,7 @@
 .office h2,
 .office h3,
 .office label {
-  font-family: Jost, sans-serif;
+  font-family: inherit;
   text-transform: none;
   letter-spacing: normal;
   font-weight: 500;
@@ -347,5 +347,250 @@
   }
   .office .filters label {
     width: 100%;
+  }
+}
+.office .editor {
+  margin: auto;
+  background: white;
+  overflow: auto;
+  box-shadow: 0 14px 70px #0c261c33;
+}
+.office .editor::backdrop {
+  background: #0b251f75;
+  backdrop-filter: blur(4px);
+}
+.office .editor :is(input:not([type="checkbox"]), select, textarea),
+.office .filters :is(input, select) {
+  padding: 10px 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+.office .editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.office .editor label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+}
+.office .editor .editgrid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.office .editor h3 {
+  font-size: 18px;
+  margin: 14px 0 6px;
+}
+.office .editor small,
+.office .queue small {
+  display: block;
+  color: #62776c;
+  margin-bottom: 8px;
+}
+.office .editor button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.office .editor button[hidden] {
+  display: none;
+}
+.office :is(.orderLine, .summary, .queue button) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.office .orderLine {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.office .orderLine button {
+  flex: none;
+}
+.office .summary {
+  margin-bottom: 12px;
+  color: #50695b;
+  font-size: 14px;
+}
+.office .summary button {
+  text-decoration: underline;
+}
+.office .pipeline {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 22px;
+}
+.office .pipeline button {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: left;
+  font-size: 14px;
+  transition: background 0.15s;
+}
+.office .pipeline strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 500;
+}
+.office .pipeline button[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+}
+.office .pipeline button:hover {
+  border-color: var(--green);
+}
+.office .queue {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  margin-bottom: 38px;
+  overflow: hidden;
+}
+.office .queue button {
+  width: 100%;
+  padding: 14px 18px;
+  text-align: left;
+}
+.office .queue button + button {
+  border-top: 1px solid var(--line);
+}
+.office .queue button:hover {
+  background: #f4f8f2;
+}
+.office .queue small {
+  margin: 2px 0 0;
+}
+.office .tag[data-stage="New"] {
+  background: #e3edf9;
+  color: #265588;
+}
+.office .tag[data-stage="Quoted"] {
+  background: #fff2d5;
+  color: #895017;
+}
+.office .tag:is([data-stage="Lost"], [data-stage="Closed"]) {
+  background: #eee;
+  color: #555;
+}
+.office td {
+  max-width: 310px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.office .filters > button {
+  margin-left: 0;
+}
+.office .filters label {
+  flex: 1;
+}
+.office .filters input {
+  width: 100%;
+}
+.office .stats button,
+.office .primary,
+.office .secondary {
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.office :is(.stats button, .primary, .secondary):hover {
+  box-shadow: 0 4px 14px #103e3014;
+  transform: translateY(-1px);
+}
+@media (max-width: 1100px) {
+  .office .pipeline {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .office .sheet,
+  .office .sheet table,
+  .office .sheet tbody,
+  .office .sheet tr {
+    display: block;
+  }
+  .office .sheet thead,
+  .office .sheet td:last-child {
+    display: none;
+  }
+  .office .sheet tr {
+    padding: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .office .sheet td {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    align-items: center;
+    text-align: right;
+    max-width: none;
+    padding: 5px 0;
+    border: 0;
+  }
+  .office .sheet td:not(:first-child):before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: #63756e;
+    flex: none;
+  }
+  .office .sheet td:first-child {
+    padding-bottom: 10px;
+  }
+  .office .pipeline {
+    display: flex;
+    overflow: auto;
+    padding-bottom: 5px;
+  }
+  .office .pipeline button {
+    min-width: 104px;
+  }
+  .office .filters {
+    gap: 8px;
+  }
+  .office .filters label {
+    flex-basis: 100%;
+  }
+  .office .filters select {
+    flex: 1 1 calc(50% - 4px);
+  }
+  .office .editor .primary {
+    width: 100%;
+  }
+  .office .editor .orderLine {
+    flex-wrap: wrap;
+  }
+}
+
+.office [role="status"] {
+  margin-bottom: 16px;
+}
+.office td[data-label="Interest"] {
+  min-width: 160px;
+}
+.office .record a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.office .editor .record p {
+  margin: 8px 0;
+}
+.office .editor .record strong {
+  font-weight: 500;
+}
+@media (max-width: 700px) {
+  .office .filters > button {
+    flex: 1 1 calc(50% - 4px);
+    padding-inline: 6px;
+  }
+  .office .filters select {
+    flex: 1 1 calc(50% - 4px);
+  }
+  .office .sheet td[data-label="Interest"] {
+    min-width: 0;
   }
 }

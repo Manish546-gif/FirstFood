@@ -52,11 +52,39 @@ const date = (v) =>
         day: "numeric",
         month: "short",
         year: "numeric",
+        timeZone: "Asia/Kolkata",
       })
     : "—";
 const due = (x) =>
   x.due && x.due <= today() && !stages.slice(4).includes(x.status);
 const money = (value) => "₹" + value.toLocaleString("en-IN");
+const openLead = (x) => !stages.slice(4).includes(x.status);
+function matches(x, filter) {
+  switch (filter) {
+    case "Due":
+      return due(x);
+    case "Overdue":
+      return due(x) && x.due < today();
+    case "Today":
+      return due(x) && x.due === today();
+    case "Upcoming":
+      return openLead(x) && x.due > today();
+    case "Unassigned":
+      return openLead(x) && !x.owner;
+    case "Low stock":
+      return x.active && x.stock != null && x.stock <= 10;
+    case "Archived":
+      return !x.active;
+    case "Published":
+      return x.active;
+    case "Paid":
+    case "Unpaid":
+    case "Refunded":
+      return x.payment === filter && x.status !== "Cancelled";
+    default:
+      return !filter || x.status === filter;
+  }
+}
 const groupKey = (x) => x.email || x.phone.replace(/\D/g, "");
 function customers(data) {
   const map = new Map();
@@ -102,6 +130,14 @@ function exportRows(rows) {
     "status",
     "owner",
     "due",
+    "source",
+    "brand",
+    "requestedPacks",
+    "city",
+    "business",
+    "businessType",
+    "message",
+    "latestNote",
     "fields",
   ];
   const cell = (v) => {
@@ -112,7 +148,20 @@ function exportRows(rows) {
   };
   const csv = [
     fields.join(","),
-    ...rows.map((r) => fields.map((k) => cell(r[k])).join(",")),
+    ...rows.map((r) => {
+      const row = {
+        ...r,
+        source: r.fields.source,
+        brand: r.fields.Products,
+        requestedPacks: r.fields.product,
+        city: r.fields.City,
+        business: r.fields["Business name"],
+        businessType: r.fields["Business type"],
+        message: r.fields.Message,
+        latestNote: r.history.find((h) => h.note)?.note,
+      };
+      return fields.map((k) => cell(row[k])).join(",");
+    }),
   ].join("\r\n");
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
@@ -122,7 +171,9 @@ function exportRows(rows) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 5000);
 }
+const brands = ["La Molina", "Miss Crunch"];
 const blank = {
+  leads: { brand: brands[0], source: "Phone" },
   products: {
     active: true,
     featured: false,
@@ -175,7 +226,7 @@ function Editor({ section, item, data, close, edit, saved }) {
         ) : (
           <input
             type={type}
-            min={type === "number" ? 0 : undefined}
+            min={k === "quantity" ? 1 : type === "number" ? 0 : undefined}
             {...props}
           />
         )}
@@ -223,6 +274,50 @@ function Editor({ section, item, data, close, edit, saved }) {
     wait(true);
     warn("");
     try {
+      const action = e.nativeEvent.submitter?.value;
+      if (section === "leads" && item.id) {
+        const { id, rev, status, owner, due, note } = d;
+        if (
+          note?.trim() ||
+          status !== item.status ||
+          owner !== item.owner ||
+          due !== item.due
+        ) {
+          await request("admin/leads", "PUT", {
+            id,
+            rev,
+            status,
+            owner,
+            due,
+            note,
+          });
+        }
+        if (action?.startsWith("order:")) {
+          const line = d.items?.[Number(action.slice(6))];
+          const product = data.products.find(
+            (x) =>
+              x.id === line?.productId &&
+              x.active &&
+              x.sizes.includes(line.size),
+          );
+          await saved();
+          edit("orders", {
+            ...blank.orders,
+            leadId: id,
+            ...(product
+              ? {
+                  productId: product.id,
+                  size: line.size,
+                  quantity: line.quantity,
+                  price: product.price,
+                }
+              : {}),
+          });
+          return;
+        }
+        await saved();
+        return;
+      }
       const body = { ...d };
       if (section === "products") {
         if (!d.image) throw Error("Add a product photo");
@@ -242,15 +337,23 @@ function Editor({ section, item, data, close, edit, saved }) {
   return (
     <dialog ref={ref} className="editor" onCancel={close}>
       <form onSubmit={save}>
+        <button type="submit" hidden disabled={busy}>
+          Save
+        </button>
         <div className="bar">
           <h2>
-            {section === "leads" || section === "customers"
+            {(section === "leads" && item.id) || section === "customers"
               ? d.name
               : section === "settings"
                 ? "Storefront"
                 : (item.id ? "Edit " : "Add ") + section.slice(0, -1)}
           </h2>
-          <button type="button" aria-label="Close" onClick={close}>
+          <button
+            type="button"
+            disabled={busy}
+            aria-label="Close"
+            onClick={close}
+          >
             <X />
           </button>
         </div>
@@ -288,7 +391,22 @@ function Editor({ section, item, data, close, edit, saved }) {
               {field("active", "Published · uncheck to archive", "checkbox")}
             </>
           )}
-          {section === "leads" && (
+          {section === "leads" && !item.id && (
+            <>
+              {field("name", "Full name", "text", true)}
+              {field("phone", "Phone", "tel", true)}
+              {field("email", "Email", "email")}
+              {field("brand", "Brand", brands, true)}
+              {field(
+                "source",
+                "Source",
+                ["Phone", "WhatsApp", "In person", "Email", "Other"],
+                true,
+              )}
+              {field("message", "Enquiry details", "textarea", true, true)}
+            </>
+          )}
+          {section === "leads" && item.id && (
             <>
               <div className="wide record">
                 <b>
@@ -307,21 +425,73 @@ function Editor({ section, item, data, close, edit, saved }) {
               </div>
               {field("status", "Stage", stages, true)}
               {field("owner", "Assigned to")}
-              {field("due", "Next follow-up", "date")}
+              {openLead(d) ? (
+                field("due", "Next follow-up", "date")
+              ) : (
+                <small>Closing this lead clears its follow-up.</small>
+              )}
               {field("note", "Add internal note", "textarea")}
               <div className="wide">
-                <button
-                  className="secondary"
-                  type="button"
-                  onClick={() =>
-                    edit("orders", { ...blank.orders, leadId: d.id })
-                  }
-                >
-                  Create order
-                </button>
+                <h3>Orders for this enquiry</h3>
+                {data.orders
+                  .filter((o) => o.leadId === d.id)
+                  .map((o) => (
+                    <p key={o.id}>
+                      {o.product} · {o.size} × {o.quantity} · {o.status} ·{" "}
+                      {o.payment}
+                    </p>
+                  ))}
+                <small>
+                  Creating a draft saves your lead changes first. Review the
+                  price before saving the order.
+                </small>
+                {d.items?.length ? (
+                  d.items.map((line, i) => {
+                    const prod = data.products.find(
+                      (x) => x.id === line.productId,
+                    );
+                    const available =
+                      prod?.active && prod.sizes.includes(line.size);
+                    return (
+                      <div className="orderLine" key={i}>
+                        <span>
+                          {line.brand} · {line.name}
+                          <small>
+                            {line.size} × {line.quantity} ·{" "}
+                            {prod?.price != null
+                              ? money(prod.price * line.quantity)
+                              : "Price needed"}
+                          </small>
+                        </span>
+                        <button
+                          className="secondary"
+                          value={"order:" + i}
+                          disabled={busy || !available}
+                        >
+                          {available ? "Create order" : "Unavailable"}
+                        </button>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <button
+                    className="secondary"
+                    value="order:-1"
+                    disabled={busy}
+                  >
+                    Create order
+                  </button>
+                )}
+                <h3>Activity</h3>
                 {d.history.map((h, i) => (
                   <div className="entry" key={i}>
-                    {date(h.at)} · {h.status} {h.owner}{" "}
+                    {date(h.at)} ·{" "}
+                    {new Date(h.at).toLocaleTimeString("en-IN", {
+                      timeZone: "Asia/Kolkata",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}{" "}
+                    IST · {h.status} {h.owner}{" "}
                     {h.due && " · Follow up " + date(h.due)}
                     <p>{h.note}</p>
                   </div>
@@ -407,7 +577,19 @@ function Editor({ section, item, data, close, edit, saved }) {
                     ))}
                 </select>
               </label>
-              {field("size", "Size", p?.sizes || [], true)}
+              {field(
+                "size",
+                "Size",
+                [
+                  ...new Set([
+                    ...(p?.sizes || []),
+                    ...(item.productId === p?.id && item.size
+                      ? [item.size]
+                      : []),
+                  ]),
+                ],
+                true,
+              )}
               {field("quantity", "Quantity", "number", true)}
               {field("price", "Unit price (₹)", "number", true)}
               <strong>Total {money(d.quantity * d.price || 0)}</strong>
@@ -484,10 +666,20 @@ function List({ section, rows, edit }) {
             const fields = {
               leads: [
                 x.name,
-                x.fields?.product || x.fields?.Products || x.type,
+                x.fields?.product ||
+                  [x.fields?.Products, x.fields?.Message]
+                    .filter(Boolean)
+                    .join(" · ") ||
+                  x.type,
                 x.status,
-                x.owner,
-                due(x) ? "Due · " + date(x.due) : date(x.due),
+                x.owner || "Unassigned",
+                !openLead(x)
+                  ? "—"
+                  : due(x)
+                    ? x.due === today()
+                      ? "Today"
+                      : "Overdue · " + date(x.due)
+                    : date(x.due),
               ],
               products: [
                 x.name,
@@ -520,7 +712,7 @@ function List({ section, rows, edit }) {
             return (
               <tr key={x.id} onClick={() => edit(section, x)}>
                 {fields.map((v, i) => (
-                  <td key={i}>
+                  <td key={i} data-label={labels[section][i]}>
                     {i === 0 ? (
                       <button>
                         <span>
@@ -537,6 +729,10 @@ function List({ section, rows, edit }) {
                           </small>
                         </span>
                       </button>
+                    ) : section === "leads" && i === 2 ? (
+                      <span className="tag" data-stage={v}>
+                        {v}
+                      </span>
                     ) : i === fields.length - 1 ? (
                       <span
                         className={
@@ -567,6 +763,7 @@ export default function Admin({ refreshStore }) {
     [section, select] = useState("overview"),
     [modal, show] = useState(null),
     [search, query] = useState(""),
+    [brand, chooseBrand] = useState(""),
     [filter, narrow] = useState(""),
     [notice, say] = useState("");
   const edit = (section, item) => show({ section, item });
@@ -575,6 +772,7 @@ export default function Admin({ refreshStore }) {
       const r = await request("admin");
       set(r);
       say("");
+      return true;
     } catch (err) {
       say(err.message);
     }
@@ -585,32 +783,42 @@ export default function Admin({ refreshStore }) {
       .catch((err) => say(err.message));
   }, []);
   function go(key) {
+    say("");
     select(key);
+    chooseBrand("");
     query("");
     narrow("");
     if (key === "settings" && data) edit(key, data.settings);
   }
   const contacts = data ? customers(data) : [];
   const rows = section === "customers" ? contacts : data?.[section] || [];
-  const filtered = Array.isArray(rows)
-    ? rows.filter(
-        (x) =>
-          (!filter ||
-            (filter === "Due"
-              ? due(x)
-              : filter === "Archived"
-                ? !x.active
-                : filter === "Published"
-                  ? x.active
-                  : x.status === filter)) &&
-          JSON.stringify(x).toLowerCase().includes(search.toLowerCase()),
-      )
-    : [];
   const filters = {
-    products: ["Published", "Archived"],
-    leads: ["Due", ...stages],
-    orders: phases,
+    products: ["Published", "Archived", "Low stock"],
+    leads: ["Due", "Overdue", "Today", "Upcoming", "Unassigned", ...stages],
+    orders: [...phases, "Unpaid", "Paid", "Refunded"],
   }[section];
+  const scoped = Array.isArray(rows)
+    ? rows.filter((x) => {
+        if (
+          brand &&
+          !(
+            x.brand === brand ||
+            x.fields?.Products?.includes(brand) ||
+            x.fields?.product?.includes(brand) ||
+            x.product?.startsWith(brand + " ")
+          )
+        )
+          return false;
+        return JSON.stringify(x)
+          .toLowerCase()
+          .includes(search.trim().toLowerCase());
+      })
+    : [];
+  const filtered = scoped.filter((x) => matches(x, filter));
+  const byDue = (a, b) => a.due.localeCompare(b.due);
+  if (["Due", "Overdue", "Today", "Upcoming"].includes(filter))
+    filtered.sort(byDue);
+  const queue = data?.leads.filter(due).sort(byDue) || [];
   return (
     <div className="office">
       <aside>
@@ -636,7 +844,7 @@ export default function Admin({ refreshStore }) {
       <main>
         <div className="bar">
           <div>
-            <b>La Molina / Administration</b>
+            <b>La Molina & Miss Crunch · Administration</b>
             <h1>{sections[section][0]}</h1>
           </div>
           <button aria-label="Refresh" onClick={load}>
@@ -668,7 +876,7 @@ export default function Admin({ refreshStore }) {
                   "products",
                   "Published",
                 ],
-                ["Paid orders", money(revenue(data.orders)), "orders", ""],
+                ["Paid revenue", money(revenue(data.orders)), "orders", "Paid"],
               ].map(([label, value, key, f]) => (
                 <button
                   key={label}
@@ -682,6 +890,36 @@ export default function Admin({ refreshStore }) {
                 </button>
               ))}
             </div>
+            <div className="bar">
+              <h2>Follow-ups due · {queue.length}</h2>
+              <button
+                onClick={() => {
+                  go("leads");
+                  narrow("Due");
+                }}
+              >
+                Open queue →
+              </button>
+            </div>
+            {queue.length ? (
+              <div className="queue">
+                {queue.slice(0, 5).map((x) => (
+                  <button key={x.id} onClick={() => edit("leads", x)}>
+                    <span>
+                      <strong>{x.name}</strong>
+                      <small>
+                        {x.owner || "Unassigned"} · {x.status}
+                      </small>
+                    </span>
+                    <span className={"tag " + (x.due < today() ? "warn" : "")}>
+                      {x.due === today() ? "Today" : "Overdue · " + date(x.due)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="empty">No follow-ups due today or overdue.</div>
+            )}
             <div className="bar">
               <h2>Recent enquiries</h2>
               <button onClick={() => go("leads")}>View all →</button>
@@ -724,7 +962,23 @@ export default function Admin({ refreshStore }) {
                 />
               </label>
               {filters && (
-                <select value={filter} onChange={(e) => narrow(e.target.value)}>
+                <select
+                  aria-label="Brand"
+                  value={brand}
+                  onChange={(e) => chooseBrand(e.target.value)}
+                >
+                  <option value="">Both brands</option>
+                  {brands.map((b) => (
+                    <option key={b}>{b}</option>
+                  ))}
+                </select>
+              )}
+              {filters && (
+                <select
+                  aria-label="Status"
+                  value={filter}
+                  onChange={(e) => narrow(e.target.value)}
+                >
                   <option value="">All statuses</option>
                   {filters.map((x) => (
                     <option key={x}>{x}</option>
@@ -750,6 +1004,32 @@ export default function Admin({ refreshStore }) {
                 </button>
               )}
             </div>
+            {section === "leads" && (
+              <div className="pipeline" aria-label="Lead stages">
+                {stages.map((stage) => (
+                  <button
+                    key={stage}
+                    aria-pressed={filter === stage}
+                    onClick={() => narrow(filter === stage ? "" : stage)}
+                  >
+                    {stage}
+                    <strong>
+                      {scoped.filter((x) => x.status === stage).length}
+                    </strong>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="summary">
+              <span>
+                {filtered.length} of {rows.length} records{" "}
+                {section === "orders" &&
+                  " · " + money(revenue(filtered)) + " paid"}
+              </span>
+              {(search || brand || filter) && (
+                <button onClick={() => go(section)}>Clear filters</button>
+              )}
+            </div>
             <List section={section} rows={filtered} edit={edit} />
           </>
         )}
@@ -762,10 +1042,11 @@ export default function Admin({ refreshStore }) {
             close={() => show(null)}
             saved={async () => {
               show(null);
-              await load();
-              await refreshStore().catch(() =>
-                say("Saved. Reload storefront to refresh."),
-              );
+              if (await load()) say("Changes saved.");
+              if (["products", "settings"].includes(modal.section))
+                await refreshStore().catch(() =>
+                  say("Saved. Reload storefront to refresh."),
+                );
             }}
           />
         )}

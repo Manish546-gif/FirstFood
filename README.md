@@ -18,4 +18,12 @@ Run `npm ci`, then `npm run dev`. Open the displayed localhost URL, or append `/
 
 Run `npm test`, `npm run lint` and `npm run build`. The client is in dist/client and the backend Worker is dist/server/index.js. Use npm run preview locally. Deploy the client assets and Worker together. Provision D1 as DB, R2 as BUCKET and set the ADMIN_EMAIL secret to the owner's verified sign-in email. Run drizzle migrations in order. Use npm run db:generate after editing server/schema.js. The production identity gateway must strip untrusted identity headers and supply verified oai-authenticated-user-id and oai-authenticated-user-email. Never expose the Worker directly with client-supplied identity headers. The hosting manifest is private and excluded from GitHub.
 
-The API provides GET /api/catalog, GET /api/stockists?pin=302001 and POST /api/leads. Owner endpoints are GET /api/admin, POST /api/admin/images and POST or PUT under /api/admin/products, leads (PUT only), stockists, orders and settings. Mutations require the same origin and X-First-Foods header set to 1. Include the current rev when updating records. Never commit customer records, local databases, uploads or credentials.
+The API provides GET /api/catalog, GET /api/stockists?pin=302001 and POST /api/leads. Owner endpoints are GET /api/admin, POST /api/admin/images and POST or PUT under /api/admin/products, leads, stockists, orders and settings. Mutations require the same origin and X-First-Foods header set to 1. Include the current rev when updating records. Never commit customer records, local databases, uploads or credentials.
+
+## Sales workflow
+
+The owner can record offline leads in Lead inbox, filter by brand or stage and review overdue or upcoming work in India time. Closing a lead clears its reminder. CSV exports include only filtered leads and may contain private customer information.
+
+New basket enquiries include validated pack IDs, sizes and quantities. Each line can prefill one order. Creating an order from an enquiry saves pending lead edits first. Review the current price and save the order separately. Older text enquiries still allow manual order entry. The dashboard does not send messages, collect payments or reserve stock.
+
+The Vercel configuration here serves the static client. For live CRM access use the authenticated Worker deployment with its database and storage bindings. Never forward client-provided identity headers to an owner endpoint.

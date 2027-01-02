@@ -243,8 +243,7 @@ function Card({ p, pouchLayout }) {
         </p>
         {!p.mc && (
           <span className="price">
-            {pouchLayout &&
-              p.sizes[0].replace(" pouch", "") + "   "}{" "}
+            {pouchLayout && p.sizes[0].replace(" pouch", "") + "   "}{" "}
             {p.price ? "₹" + p.price : "[₹ price]"}
           </span>
         )}
@@ -257,10 +256,7 @@ function Shelf({ list, title, more, link, id }) {
   if (!list.length) return null;
   const pouchLayout = list.every((p) => p.category === "Seasonings");
   return (
-    <section
-      className={"pad shelf " + (pouchLayout ? "spices" : "")}
-      id={id}
-    >
+    <section className={"pad shelf " + (pouchLayout ? "spices" : "")} id={id}>
       <div className="heading">
         <h2>
           {title === home[2][0] || title === home[4][0] ? (
@@ -355,6 +351,13 @@ function Form({ bag = false, distributor = false }) {
         ...Object.fromEntries(new FormData(e.currentTarget)),
         type: bag ? "bag" : distributor ? "wholesale" : "contact",
         Products: brand,
+        items: bag
+          ? items.map(({ p, size, q }) => ({
+              productId: p.id,
+              size,
+              quantity: q,
+            }))
+          : undefined,
         product: bag
           ? items
               .map(

@@ -9,6 +9,11 @@ export async function request(path, method = "GET", data) {
     },
     body: upload ? data : JSON.stringify(data),
   });
+  if (!r.headers.get("content-type")?.includes("application/json")) {
+    throw Error(
+      "The store API is unavailable on this host. Please try again later.",
+    );
+  }
   const result = await r.json();
   if (!r.ok) throw Error(result.error || "Request failed");
   return result;

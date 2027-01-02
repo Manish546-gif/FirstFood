@@ -24,6 +24,11 @@ function choice(value, options) {
 }
 function num(value, max = 1e8) {
   if (value == null || value === "") return null;
+  check(
+    typeof value === "number" ||
+      (typeof value === "string" && /^\d+$/.test(value)),
+    "Enter a whole number",
+  );
   const n = Number(value);
   check(
     Number.isSafeInteger(n) && n >= 0 && n <= max,
@@ -287,6 +292,42 @@ async function handle(req, env) {
     return json({ id, rev: rev + 1 }, rev ? 200 : 201);
   }
   if (intake) {
+    let lines;
+    if (d.type === "bag" && d.items !== undefined) {
+      check(
+        Array.isArray(d.items) && d.items.length > 0 && d.items.length <= 40,
+        "Choose between 1 and 40 packs",
+      );
+      const catalog = new Map((await products()).map((p) => [p.id, p]));
+      const seen = new Set();
+      lines = d.items.map((line) => {
+        const product = catalog.get(line?.productId);
+        check(
+          product?.active &&
+            product.stock !== 0 &&
+            product.sizes.includes(line.size),
+          "A pack is no longer available. Refresh your enquiry.",
+        );
+        const quantity = num(line.quantity, 100000);
+        const key = JSON.stringify([product.id, line.size]);
+        check(
+          quantity && !seen.has(key),
+          "Check pack quantities and remove duplicate lines",
+        );
+        seen.add(key);
+        return {
+          productId: product.id,
+          brand: product.brand,
+          name: product.name,
+          size: line.size,
+          quantity,
+        };
+      });
+      d.product = lines
+        .map((l) => l.brand + " " + l.name + " " + l.size + " × " + l.quantity)
+        .join(", ");
+      d.Products = [...new Set(lines.map((l) => l.brand))].join(", ");
+    }
     const data = lead(d),
       minute = Math.floor(Date.now() / 60000);
     const key =
@@ -315,6 +356,7 @@ async function handle(req, env) {
       check(p, "Product unavailable");
       data.fields.product = p.brand + " · " + p.name;
     }
+    if (lines) data.items = lines;
     return save("leads", crypto.randomUUID(), data, 0);
   }
   const kind = choice(path.split("/")[3], [
@@ -371,6 +413,24 @@ async function handle(req, env) {
       rev,
     );
   }
+  if (kind === "leads" && method === "POST") {
+    const data = lead({
+      type: "contact",
+      "Full name": d.name,
+      Phone: d.phone,
+      Email: d.email,
+      Message: d.message,
+      Products: choice(d.brand, ["La Molina", "Miss Crunch"]),
+      source: choice(d.source, [
+        "Phone",
+        "WhatsApp",
+        "In person",
+        "Email",
+        "Other",
+      ]),
+    });
+    return save("leads", id, data, 0);
+  }
   if (kind === "leads") {
     const item = await find(kind, id);
     check(item && rev, "Lead unavailable", 404);
@@ -383,9 +443,16 @@ async function handle(req, env) {
         "Lost",
         "Closed",
       ]),
-      due = str(d.due, 10),
+      due = ["Won", "Lost", "Closed"].includes(status) ? "" : str(d.due, 10),
       note = str(d.note, 1500);
-    check(!due || /^\d{4}-\d{2}-\d{2}$/.test(due));
+    if (due) {
+      const parsed = new Date(due + "T00:00:00Z");
+      check(
+        Number.isFinite(parsed.getTime()) &&
+          parsed.toISOString().slice(0, 10) === due,
+        "Enter a valid follow-up date",
+      );
+    }
     const owner = str(d.owner, 90);
     item.history.unshift({ at: now, note, status, due, owner });
     return save(kind, id, { ...item, status, due, owner }, rev);
